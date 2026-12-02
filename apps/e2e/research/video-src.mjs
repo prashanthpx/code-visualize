@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await b.newPage();
+const urls = [];
+p.on("request", (r) => { if (/\.(mp4|webm|m3u8|mov)|video/i.test(r.url())) urls.push(r.url()); });
+await p.goto("https://dsaanimator.com/dsa-revision/41-first-missing-positive", { waitUntil: "networkidle", timeout: 60000 }).catch(() => {});
+await p.waitForTimeout(1500);
+console.log(JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("video, video source")].map((v) => ({ src: v.currentSrc || v.src, poster: v.poster, type: v.type })))));
+console.log([...new Set(urls)].join("\n"));
+await b.close();

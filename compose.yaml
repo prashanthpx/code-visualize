@@ -1,0 +1,65 @@
+# Every tool runs in a container. The host needs only Docker (and make, for shortcuts).
+# The repo is bind-mounted at /repo. Containers run as the host user (HOST_UID/HOST_GID,
+# set by the Makefile), so files they write stay owned by you.
+name: pyni
+
+x-dev: &dev
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  volumes:
+    - .:/repo
+  init: true
+
+services:
+  py:
+    <<: *dev
+    build:
+      context: docker
+      dockerfile: python-dev.Dockerfile
+    image: pyni-py-dev
+    working_dir: /repo/packages/tracer
+    command: python -m pytest
+
+  node:
+    <<: *dev
+    build:
+      context: docker
+      dockerfile: node-dev.Dockerfile
+    image: pyni-node-dev
+    working_dir: /repo/apps/web
+    command: npm run build
+
+  web:
+    <<: *dev
+    build:
+      context: docker
+      dockerfile: node-dev.Dockerfile
+    image: pyni-node-dev
+    working_dir: /repo/apps/web
+    ports:
+      - "${PYNI_PORT:-5173}:5173"
+    environment:
+      PYNI_ALLOWED_HOSTS: ${PYNI_ALLOWED_HOSTS:-}
+    command: npm run dev -- --host 0.0.0.0 --port 5173 --strictPort
+
+  # Browser tests (headless Chromium). Needs the web service: make e2e
+  e2e:
+    <<: *dev
+    profiles: ["e2e"]
+    image: mcr.microsoft.com/playwright:v1.49.1-noble
+    working_dir: /repo/apps/e2e
+    environment:
+      HOME: /tmp
+      npm_config_cache: /tmp/.npm
+      PYNI_URL: http://web:5173
+    ipc: host
+    command: sh -c "npm install --no-audit --no-fund >/dev/null && mkdir -p screenshots && npm run -s smoke"
+
+  # Production image: static files served by nginx. No bind mount: it is self-contained.
+  prod:
+    profiles: ["prod"]
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    image: pyni-web
+    ports:
+      - "${PYNI_PROD_PORT:-8380}:80"

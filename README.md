@@ -1,0 +1,167 @@
+# pyni — learn Python by watching it run
+
+Two parts on one engine:
+
+- **Learn** (`#/`): lessons in 5 beats — Hook, Predict, Watch, Tweak, Check. 18 lessons in
+  Levels 1–4 now.
+- **Playground** (`#/play`): paste any Python program and watch it run step by step:
+  frames, objects, arrows from names to objects, and a plain-English caption for every
+  step.
+
+Python runs in the browser (Pyodide), so there is no server that executes code.
+
+Design notes and the roadmap: [BRAINSTORM.md](BRAINSTORM.md).
+
+## Build philosophy: everything in containers
+
+The host needs only **Docker (with Compose v2)** and **make**. No Python, Node or
+browsers on the host. Every tool runs in a container, and containers run as your
+user, so the files they write in this folder belong to you. To move pyni to another
+machine, copy this folder (or clone it) and run `make setup`.
+
+## Quick start
+
+```sh
+make setup     # build the dev images, install web dependencies (in a container)
+make dev       # start the playground
+```
+
+Open `http://<this-host>:5173` (lessons) or `http://<this-host>:5173/#/play` (playground). To use a different port: `PYNI_PORT=5200 make dev`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `make setup` | Build the dev images and install web dependencies |
+| `make dev` | Start the dev server (foreground). `make dev-bg` starts it in the background |
+| `make stop` | Stop all pyni containers |
+| `make test` | Run the tracer tests (pytest, Python 3.12) |
+| `make typecheck` | TypeScript check |
+| `make build` | Production build into `apps/web/dist` |
+| `make smoke` | Run the tracer inside real Pyodide (Node) |
+| `make captions LESSON=<id>` | Print the caption of every step of a lesson (all lessons without `LESSON`) |
+| `make lessons` | Run every lesson in Pyodide. Fails when a lesson answer, a tweak solution or a note line does not match what Python does |
+| `make check` | `test` + `typecheck` + `build` + `smoke` + `lessons` |
+| `make e2e` | Browser test in headless Chromium (Playwright container). Screenshots go to `apps/e2e/screenshots/` |
+| `make trace FILE=x.py` | Print the trace JSON of a program |
+| `make prod` / `make prod-down` | Build and run the production image (nginx) on port 8380 (`PYNI_PROD_PORT` changes it) |
+| `make shell-py` / `make shell-node` | Open a shell in a dev container |
+| `make clean` | Remove `node_modules`, build output and copied assets |
+
+## How it works
+
+```
+CodeMirror editor ──► Web Worker: Pyodide (CPython 3.12) + pyni_tracer (sys.settrace)
+                                   │ one step per line / call / return / exception
+                                   ▼
+                      trace JSON (frames, heap objects, output per step)
+                                   │
+                                   ▼
+          React + SVG + Framer Motion: animate the difference between two steps
+```
+
+- The program runs to the end (or to the step limit) first. The trace is stored, so
+  step back and the timeline slider are free.
+- The same `pyni_tracer` runs in CPython (tests, build-time traces) and in Pyodide.
+- Captions are rule-based (from the trace diff), so they cannot invent behaviour.
+
+## Layout
+
+```
+pyni/
+├── Makefile, compose.yaml     # every command runs in a container
+├── docker/                    # dev images (Python, Node), production image (nginx)
+├── packages/tracer/           # pyni_tracer (Python) + pytest tests
+└── apps/
+    ├── web/                   # Vite + React + TypeScript app (lessons + playground)
+    │   ├── public/pyodide-worker.js
+    │   ├── scripts/           # sync-assets (Pyodide + tracer into public/), Pyodide smoke test
+    │   └── src/
+    │       ├── lessons/       # lesson data (one file per level), schema, outcome check
+    │       ├── pages/         # Home (lesson list), Lesson (5 beats), Playground
+    │       ├── viz/           # player hook, shared view parts, share links
+    │       ├── trace/         # types, worker client + runner context, captions, heap layout
+    │       └── components/    # CodePane, MemoryView, Arrows, Timeline
+    └── e2e/                   # Playwright browser smoke test
+```
+
+## Limits (current version)
+
+| Limit | Value | Where |
+|---|---|---|
+| Steps per run | 5,000 | `MAX_STEPS` in `apps/web/src/App.tsx` |
+| Heap objects per step | 400 (the rest show as `…`) | `MAX_HEAP_OBJECTS` in `tracer.py` |
+| Items per container | 50 (the rest are counted) | `MAX_ITEMS` in `tracer.py` |
+| Run time | 15 s, then the worker is stopped and restarted | `PyRunner.run` in `runner.ts` |
+
+- Only the standard library is available in the playground. NumPy and other Pyodide
+  packages are not loaded yet.
+- Threads are limited in Pyodide.
+- Library code is not traced, but user callbacks from library code are (for example a
+  `key=` lambda that `sorted` calls).
+- The tracer keeps a reference to every object that it shows, so `id()` values stay
+  unique in the trace. Objects that the program releases stay alive until the run
+  ends. This can change behaviour only for code that uses `__del__` or `weakref`.
+
+## Add a lesson
+
+1. Add an object to a level file in `apps/web/src/lessons/` (`level1.ts` … `level4.ts`).
+   The fields are documented in `apps/web/src/lessons/types.ts`.
+2. Give `expect` (what the lesson code prints or raises) and a tweak `solution`.
+3. Run `make lessons`. It runs the code and the solution in Pyodide and checks:
+   - the code meets `expect`, and the solution meets the tweak `goal`;
+   - the starter code does NOT already meet the goal;
+   - every `notes` line runs, and every `answer` index is a real option.
+4. Run `make e2e` to check the lesson flow in a browser.
+
+The order of the lessons is the order in `apps/web/src/lessons/index.ts`. Learner progress
+is kept in the browser only (`localStorage`, key `pyni.progress.v1`).
+
+## Motion rules
+
+The picture sits on a lit **stage**: a dark floor with two slow glows and a dot grid. A
+**camera** centers the picture and scales it to fit (0.6x to 1.3x). The scale changes only
+when the picture no longer fits, or when it could be 18% larger; then the stage crossfades.
+
+One motion engine (`apps/web/src/components/fx.ts`) and one motion language
+(`apps/web/src/components/motion.ts`): things that travel take 600 ms with
+`cubic-bezier(0.25, 1, 0.5, 1)`, text comes in over 360 ms, and a ring marks a new object
+for 1.2 s. Only a single step forward animates; a jump (slider, Home, End, back) shows the
+new state with a short fade and stops running effects. Autoplay holds each step 1.5 s at 1x.
+`prefers-reduced-motion` turns the motion off.
+
+| What happens in Python | What moves |
+|---|---|
+| Anything changes the layout | Every frame and card glides from its old place to its new place (FLIP) |
+| A name points to a different object | The end of its arrow slides to the new object |
+| A new name or a new arrow | The arrow grows out of its dot |
+| A call | The new frame slides in; the argument values fly from the caller into it |
+| A return | The return value flies back to the name that gets it; the frame fades out |
+| `y = x` with a small value | The value flies from `x` to `y` (only if `x` is in the line that ran) |
+| A list grows / a dict gets a key | The new cell grows in / the new row slides down |
+| A slot or a value changes | The new value rolls in; a green highlight stays for the whole step |
+| Nothing points to an object any more | Its card shrinks, blurs and fades |
+| An error in a frame | The frame turns red and shakes |
+| The next line changes | A band in the code pane slides to it |
+
+On the stage: the counters (line, calls, stack depth, objects, output lines) at the top, and
+the caption as a pill at the bottom. A new caption crossfades with the old one. The caption
+also explains decisions, for example "`n < 0` → `-1 < 0` is True → run the `if` block".
+Under the stage: the teacher note (in lessons) and the "What changed" list.
+
+`make captions LESSON=<id>` prints the caption of every step of a lesson, for review.
+`apps/e2e/research/filmstrip.mjs` films the motion of a program (frames at 60, 200, 400
+and 900 ms after each step) into `apps/e2e/screenshots/film-<name>.png`.
+
+## Classes and objects
+
+- A class is one card: `class Dog(Animal)`, then one row for each method (`def speak(self)`). Methods do not get their own function cards. A method with defaults or a closure is the exception: it keeps a card, because its arrows matter.
+- A subclass also lists the methods that it inherits, dimmed, with `from Animal`. A method that replaces a base method has the `overrides Animal` tag. A method marked with `@abstractmethod` has the `abstract` tag, and its class has the `abstract class` tag.
+- Dashed amber arrows mean "is a": a class to its base class, and an object (`__class__`) to its class. When a step has more than 4 objects, the object arrows show only on hover.
+- While a method runs, its row is lit. The caption says where Python found the method: in the class of the object, or in a base class.
+- A class body runs in a dashed amber frame, `class Dog body`. Its names become the class attributes when the frame closes.
+- Library values (`ABC`, `abstractmethod`, `print`) are small grey chips in their slot, not cards. The tracer hides the `_abc_*` bookkeeping of `abc.ABC`.
+
+## Theme
+
+Dark is the default. The moon/sun button in the top bar switches to light. The choice is kept in `localStorage` (`pyni-theme`), and `index.html` applies it before the first paint. All colors are tokens in `styles.css`: `:root` is light, `:root[data-theme="dark"]` is dark.

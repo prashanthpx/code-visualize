@@ -1,0 +1,36 @@
+{
+  "name": "pyni-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "sync-assets": "node scripts/sync-assets.mjs",
+    "predev": "npm run sync-assets",
+    "dev": "vite",
+    "prebuild": "npm run sync-assets",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "smoke": "npm run sync-assets && node scripts/smoke-pyodide.mjs",
+    "lessons": "npm run sync-assets && node scripts/check-lessons.mjs",
+    "captions": "npm run sync-assets && node scripts/dump-captions.mjs"
+  },
+  "dependencies": {
+    "@codemirror/lang-python": "6.1.6",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.4.1",
+    "@codemirror/view": "6.35.0",
+    "@lezer/highlight": "1.2.5",
+    "codemirror": "6.0.1",
+    "pyodide": "0.27.7",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.7.0",
+    "typescript": "5.6.3",
+    "vite": "7.3.8"
+  }
+}

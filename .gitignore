@@ -1,0 +1,15 @@
+node_modules/
+dist/
+apps/web/public/pyodide/
+apps/web/public/pyni_tracer.py
+__pycache__/
+*.pyc
+.env
+apps/e2e/screenshots/
+
+# Screenshots of third-party reference sites (local study only; do not publish)
+research/shots/
+research/video/
+
+# Local screenshots that are not part of the project
+/Screenshot*.png
