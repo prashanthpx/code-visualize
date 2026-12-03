@@ -63,7 +63,57 @@ await page.screenshot({ path: `${OUT}/linked-list.png` });
 // caption says where Python found a method.
 await page.selectOption('select[aria-label="Examples"]', "inherit");
 await page.click("button.run");
-await page.waitForSelector(".frame", { timeout: 20_000 });
+await page.waitForSelector(".stage-wrap.concept", { timeout: 20_000 });
+
+// The Concept view opens first for OOP code: blueprint tiles in a family tree, objects
+// on the floor, a story timeline and an ideas checklist.
+check(true, "the Concept view opens first for code with inheritance");
+const cTotal = Number((await page.textContent(".step-count")).match(/\/ (\d+)/)[1]);
+
+// 3D is the default: blocks on an isometric floor, a child class stands on its parent.
+check((await count(".stage-wrap.iso")) === 1, "the Concept view opens in 3D");
+let saw3dMsg = false;
+let sawFound = false;
+for (let i = 1; i < cTotal; i++) {
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(30);
+  saw3dMsg = saw3dMsg || (await count(".i-msg")) > 0;
+  sawFound = sawFound || (await count(".i-drawer.found")) > 0;
+}
+check((await count(".i-class")) === 2 && (await count('.i-class[data-level="1"]')) === 1, "3D: two class blocks, Dog stands on Animal");
+check((await count(".i-obj")) === 1 && (await count(".i-edge.built")) === 1, "3D: the object block stands on the floor, built from Dog");
+check((await count(".i-class .i-drawer")) === 4, `3D: one drawer for each own method (Animal 3, Dog 1): ${await count(".i-class .i-drawer")}`);
+check(saw3dMsg && sawFound, "3D: the message token goes down the stack and finds the drawer");
+await page.screenshot({ path: `${OUT}/concept-3d.png` });
+
+// The flat cards.
+await page.click(".dim-switch button:has-text('Flat')");
+await page.waitForSelector(".c-camera", { timeout: 5_000 });
+await page.keyboard.press("Home");
+const tags = new Set();
+let sawMsg = false;
+for (let i = 1; i < cTotal; i++) {
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(30);
+  tags.add(await page.textContent(".caption-tag").catch(() => ""));
+  sawMsg = sawMsg || (await count(".c-msg")) > 0;
+}
+check((await count(".c-class")) === 2, `two blueprint tiles: ${await count(".c-class")}`);
+check((await count(".c-edge.isa")) === 1, "an is-a edge joins Dog to Animal");
+check((await count(".c-obj")) === 1 && (await count(".c-edge.built")) === 1, "the object stands on the floor, built from Dog");
+check((await count(".c-slot.inherited")) >= 1, "Dog shows the methods that it inherits");
+check(sawMsg, "a method call sends a message token");
+check(tags.has("Inheritance") && tags.has("Object"), `idea tags on the caption: ${[...tags].join(", ")}`);
+check((await count(".story-beat")) >= 4 && (await count(".idea.seen")) >= 3, "the story timeline and the ideas checklist fill in");
+await page.screenshot({ path: `${OUT}/concept.png` });
+await page.click(".story-beat:first-child button");
+await page.waitForTimeout(200);
+check((await page.textContent(".story-beat.now .story-label")) === "class Animal", "a click on the timeline jumps to that moment");
+
+// The same run in the Memory view.
+await page.click(".lens-switch button:has-text('Memory')");
+await page.waitForSelector(".frame", { timeout: 5_000 });
+await page.keyboard.press("Home");
 const oopCaptions = [];
 const oopTotal = Number((await page.textContent(".step-count")).match(/\/ (\d+)/)[1]);
 for (let i = 1; i < oopTotal; i++) {
@@ -78,6 +128,41 @@ check((await count(".arrows path.arrow.link")) === 2, `dashed "is a" arrows: ${a
 check(oopCaptions.some((c) => /has no `?intro`?, so Python takes it from the base class `?Animal/.test(c.replace(/\s+/g, " "))), "the caption explains the method lookup");
 check(oopCaptions.some((c) => /body of class Dog/.test(c)), "the class body has its own caption");
 await page.screenshot({ path: `${OUT}/classes.png` });
+
+// The OOP tour: Python refuses to build the abstract class, `super()` asks the real
+// parent, one message gets different answers, and a `_private` name stays inside.
+await page.selectOption('select[aria-label="Examples"]', "oop-tour");
+await page.click("button.run");
+await page.waitForSelector(".stage-wrap.concept", { timeout: 20_000 });
+await page.click('.story-beat button:has-text("refused")');
+await page.waitForTimeout(300);
+check((await count(".c-class.refused .c-stamp")) === 1, "the abstract class gets a can't-build stamp");
+const tourCaps = [];
+await page.keyboard.press("Home");
+const tourTotal = Number((await page.textContent(".step-count")).match(/\/ (\d+)/)[1]);
+for (let i = 1; i < tourTotal; i++) {
+  await page.keyboard.press("ArrowRight");
+  const tag = await page.textContent(".caption-tag").catch(() => "");
+  tourCaps.push(`${tag}: ${await page.textContent(".caption")}`.replace(/\s+/g, " "));
+}
+check(tourCaps.some((c) => /super\(\) skips the own class and asks the parent Rect/.test(c)), "super() asks the real parent (Rect)");
+check(tourCaps.some((c) => /^Polymorphism: Same message, different answer/.test(c)), "the polymorphism beat is found");
+check((await count(".c-private .c-attr")) === 1, "the _r attribute stays inside the Circle object");
+const storyLabels = await page.locator(".story-beat .story-label").allTextContents();
+check(storyLabels.every((l) => l !== "build shape"), `list items are not named after the loop variable: ${storyLabels.join(", ")}`);
+check((await count(".idea")) === 7 && (await count(".idea.seen")) === 7, `all the ideas of the tour are ticked: ${await count(".idea.seen")}/${await count(".idea")}`);
+
+// The tour in 3D: the stamp on the abstract block, and _r on the hidden side of Circle.
+await page.click(".dim-switch button:has-text('3D')");
+await page.waitForSelector(".i-scene", { timeout: 5_000 });
+check((await count(".i-private .i-drawer")) === 1, "3D: the _r attribute is on the inside face of the Circle object");
+check((await count('.i-class[data-level="2"]')) === 1, "3D: Square stands on Rect, which stands on Shape");
+await page.keyboard.press("Home");
+await page.click('.story-beat button:has-text("refused")');
+await page.waitForTimeout(300);
+check((await count(".i-class.refused")) === 1 && (await count(".i-stamp")) === 1, "3D: the abstract block gets a can't-build stamp");
+await page.screenshot({ path: `${OUT}/oop-tour-3d.png` });
+await page.screenshot({ path: `${OUT}/oop-tour.png` });
 
 // Exception example.
 await page.selectOption('select[aria-label="Examples"]', "exception");

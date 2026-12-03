@@ -165,3 +165,16 @@ and 900 ms after each step) into `apps/e2e/screenshots/film-<name>.png`.
 ## Theme
 
 Dark is the default. The moon/sun button in the top bar switches to light. The choice is kept in `localStorage` (`pyni-theme`), and `index.html` applies it before the first paint. All colors are tokens in `styles.css`: `:root` is light, `:root[data-theme="dark"]` is dark.
+
+The look (2026-12-02), inspired by designed-to-scale but with its own hues: dark is warm charcoal with cream text; light is warm paper. Accents are pastel: lavender (the accent), sage (changed), peach, sky. The UI font is JetBrains Mono and prose (captions, lesson text) is Inter; both come from npm (`@fontsource-variable/*`) and are bundled by Vite, so no font CDN is needed. Ligatures are off, so `<=` shows as two characters. In the 3D Concept view, blocks use six pastel hues (`.fam-0` to `.fam-5`, each with a deep `--edge` color) with dark text on them in both themes.
+
+## Concept view (OOP)
+
+For code with classes, the stage has a `Concept | Memory` switch. Concept shows what the code is trying to achieve; Memory shows how Python runs it. Both show the same step. Design: OOP_CONCEPT_VIEW.md.
+
+- Classes are blueprint tiles in a family tree ("is a" edges). Abstract classes are dashed contracts with empty slots. A tall tree (3 levels or more) puts the objects to the right of it.
+- Objects stand on the floor, "built from" their blueprint, with name tags (`self` while a method runs). `_private` names sit in an "inside" box.
+- A method call sends a message token: into the object, up the tree, to the class that answers. A dot loops along that path while the method runs.
+- The story timeline (top) lists the beats of the program; a click jumps to one. The ideas checklist ticks each idea when the run reaches it. The caption has an idea tag (Inheritance, Polymorphism, ...).
+- Everything comes from the trace (`trace/concept.ts`), so it also works for the learner's own code. Try the "OOP tour" example.
+- A `3D | Flat` switch picks the style. 3D (`components/IsoView.tsx`, the default on wide screens) draws a class as a block on an isometric floor, with one drawer for each method that the class writes. A child class stands on top of its parent, so the inherited methods are the floors under it. Objects are small blocks in the color of their class. A message drops into the object and goes down the stack to the drawer that answers. Private names are on the side face ("inside"). Flat is the default below 720 px width, because the 3D text is too small there. The choice is kept in localStorage (`pyni-concept-dim`).

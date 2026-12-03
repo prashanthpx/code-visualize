@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CodePane } from "../components/CodePane";
-import { MemoryView } from "../components/MemoryView";
+import { Stage } from "../components/Stage";
 import { Timeline } from "../components/Timeline";
 import { EXAMPLES } from "../examples";
 import { MAX_STEPS, useRunner } from "../trace/RunnerContext";
 import type { Ref, Trace } from "../trace/types";
 import { OutputBox, TopBar, codeMarks } from "../viz/parts";
-import { StepCaption, StepChanges, StepHud } from "../viz/StepInfo";
+import { StepChanges } from "../viz/StepInfo";
 import { usePlayer } from "../viz/usePlayer";
 import { decodeCode, encodeCode } from "../viz/share";
 
@@ -140,17 +140,16 @@ export function Playground({ params }: { params: URLSearchParams }) {
               {MAX_STEPS.toLocaleString()}.
             </div>
           )}
-          {step ? (
-            <MemoryView
-              code={trace?.code}
+          {step && trace ? (
+            <Stage
+              trace={trace}
+              index={index}
               step={step}
               prev={prev}
-              stepIndex={index}
               inline={inline}
               hovered={hovered}
               setHovered={setHovered}
-              top={trace && <StepHud trace={trace} index={index} />}
-              bottom={trace && <StepCaption trace={trace} index={index} />}
+              seek={player.seek}
             />
           ) : (
             <div className="placeholder">

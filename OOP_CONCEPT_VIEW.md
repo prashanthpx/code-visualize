@@ -1,6 +1,6 @@
 # OOP Concept View — design idea
 
-Status: Idea only, not implemented (2026-12-01). Do not build until the open questions are answered.
+Status: Phase 1 and most of phase 2 built (2026-12-02). See §9 for what was built and the decisions taken.
 Related: BRAINSTORM.md §4.3 (lenses), §5.2 (explainer scenes), §6.5 (Level 5 — Objects and the data model).
 
 ## 1. The problem
@@ -87,3 +87,27 @@ Each phase must pass `make check` and `make e2e`, with new e2e checks for each s
 2. Words in the concept captions: metaphors ("blueprint", "contract", "message"), or only the Python terms (class, abstract method, method call)? A mix is possible: the metaphor first, then the Python term.
 3. Should a lesson author be able to add notes to a concept scene (as the lesson "teacher notes" do now)?
 4. What does the Concept view show for code without classes: hide the switch, or show the Memory view only?
+
+## 9. What was built (2026-12-02)
+
+Decisions on the open questions (§8):
+1. Placement: option A. A `Concept | Memory` switch on the stage. Concept opens first when the program uses inheritance, calls a method on an object, or makes Python refuse an abstract class. A class that only holds data (a linked-list `Node`) opens in Memory. The learner's choice holds until a new program runs.
+2. Words: the metaphor first, then the Python term: "`Dog` **is a** `Animal` (inheritance)".
+3. Teacher notes on concept scenes: not built yet.
+4. Code without classes: the switch is hidden.
+
+| Part | File |
+|---|---|
+| Beats, family tree layout, objects, ideas, captions (pure functions of the trace) | `apps/web/src/trace/concept.ts` |
+| Tiles, edges, message flight, stamping, looping dot | `apps/web/src/components/ConceptView.tsx` |
+| Switch, story timeline, ideas checklist | `apps/web/src/components/Stage.tsx` |
+| Shared camera | `apps/web/src/components/camera.ts` |
+| Look (paper floor in light, night blueprint in dark, isometric grid) | `apps/web/src/styles.css`, section "concept view" |
+
+Scenes that work now: blueprint and object (with stamping), family tree with "is a" edges, inherited and overridden methods, the abstract contract with empty slots and the "can't build" stamp, the message lookup up the tree (also `super()`), polymorphism, private `_names` inside the object (and name-mangled `__names`), and "has a" edges between objects (composition).
+
+Ideas from designed-to-scale that are in: outlined tiles with a slab shadow and pastel tops, label pills on edges, a numbered story timeline (click to jump), an ideas checklist that ticks, an idea tag on the caption, and a dot that loops along the path while a method runs.
+
+3D style (2026-12-02): a `3D | Flat` switch. In 3D (`apps/web/src/components/IsoView.tsx`), a class is a block. The view is dimetric: the long axis is at 20° and the depth axis at 40°, so the text is easier to read than at true isometric 30°. A child class stands on its parent. Each block shows only the methods that the class writes, as drawers; an abstract method is an empty, dashed drawer. Objects are small blocks in front, in the color of their class, with name tags; private names are on the side face. The message token drops into the object and goes down the stack, floor by floor, to the drawer that answers. The camera frames the whole run, so it does not move at each step. Flat is the default on screens below 720 px.
+
+Not built yet: teacher notes on scenes, option B (both views at once), Level 5 lessons, multiple-inheritance (C3) order shown step by step.

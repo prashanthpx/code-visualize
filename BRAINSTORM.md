@@ -383,7 +383,7 @@ Engine: **T** = trace-driven, **S** = bespoke scene, **T+S** = both.
 
 ### 6.5 Level 5 — Objects and the data model
 
-Idea (not built): a second "Concept" view for OOP code, next to the Memory view. See OOP_CONCEPT_VIEW.md.
+Built (2026-12-02): a second "Concept" view for OOP code, next to the Memory view. See OOP_CONCEPT_VIEW.md §9.
 
 | Topic | Signature animation | Engine |
 |---|---|---|

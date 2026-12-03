@@ -9,7 +9,11 @@ import type { Trace } from "../trace/types";
 import { Rich } from "./parts";
 
 export function StepCaption({ trace, index }: { trace: Trace; index: number }) {
-  const text = trace.steps[index] ? caption(trace, index) : "";
+  return <CaptionPill text={trace.steps[index] ? caption(trace, index) : ""} />;
+}
+
+/** The caption pill. `tag` names the idea of the step (Concept view): "Inheritance". */
+export function CaptionPill({ text, tag }: { text: string; tag?: string }) {
   // The text shown before, so it can fade out while the new text fades in.
   const shown = useRef<{ text: string; gen: number }>({ text, gen: 0 });
   const prev = useRef<string | null>(null);
@@ -20,7 +24,12 @@ export function StepCaption({ trace, index }: { trace: Trace; index: number }) {
   const { gen } = shown.current;
   // The old text is outside .caption, so .caption holds only the current text.
   return (
-    <div className="caption-pill">
+    <div className={`caption-pill${tag ? " has-tag" : ""}`}>
+      {tag && (
+        <span key={tag} className="caption-tag">
+          {tag}
+        </span>
+      )}
       <div className="caption" aria-live="polite">
         <p key={`in${gen}`} className="caption-line">
           <Rich text={text} />

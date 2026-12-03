@@ -2,7 +2,7 @@
 // The Watch and Tweak beats use the same engine as the playground.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CodePane } from "../components/CodePane";
-import { MemoryView } from "../components/MemoryView";
+import { Stage } from "../components/Stage";
 import { Timeline } from "../components/Timeline";
 import { LEVELS, findLesson } from "../lessons";
 import { missOutcome } from "../lessons/outcome";
@@ -12,7 +12,7 @@ import { href } from "../router";
 import { MAX_STEPS, useRunner } from "../trace/RunnerContext";
 import type { Ref, Trace } from "../trace/types";
 import { OutputBox, Prose, Rich, TopBar, codeMarks } from "../viz/parts";
-import { StepCaption, StepChanges, StepHud } from "../viz/StepInfo";
+import { StepChanges } from "../viz/StepInfo";
 import { usePlayer } from "../viz/usePlayer";
 
 const BEATS = ["Hook", "Predict", "Watch", "Tweak", "Check"] as const;
@@ -336,17 +336,16 @@ function LessonView({
               {MAX_STEPS.toLocaleString()}.
             </div>
           )}
-          {watching && step ? (
-            <MemoryView
-              code={trace?.code}
+          {watching && step && trace ? (
+            <Stage
+              trace={trace}
+              index={index}
               step={step}
               prev={prevStep}
-              stepIndex={index}
               inline={!lesson.cards}
               hovered={hovered}
               setHovered={setHovered}
-              top={trace && <StepHud trace={trace} index={index} />}
-              bottom={trace && <StepCaption trace={trace} index={index} />}
+              seek={player.seek}
             />
           ) : (
             <div className="placeholder">

@@ -155,6 +155,56 @@ print(rex.intro())           # intro comes from Animal, speak from Dog
 `,
   },
   {
+    id: "oop-tour",
+    title: "OOP tour: abstract class, inheritance, super(), polymorphism",
+    code: `from abc import ABC, abstractmethod
+
+
+class Shape(ABC):               # a contract: every shape must have area()
+    @abstractmethod
+    def area(self):
+        pass
+
+    def describe(self):
+        return f"{self.name}: area {self.area()}"
+
+
+class Rect(Shape):
+    def __init__(self, w, h):
+        self.name = "rect"
+        self.w = w
+        self.h = h
+
+    def area(self):
+        return self.w * self.h
+
+
+class Square(Rect):              # a square is a rect with equal sides
+    def __init__(self, side):
+        super().__init__(side, side)
+        self.name = "square"
+
+
+class Circle(Shape):
+    def __init__(self, r):
+        self.name = "circle"
+        self._r = r              # "private": stays inside the object
+
+    def area(self):
+        return round(3.14 * self._r ** 2, 1)
+
+
+try:
+    s = Shape()                  # Python refuses: area() has no body
+except TypeError as e:
+    print("refused:", e)
+
+shapes = [Rect(2, 3), Square(2), Circle(1)]
+for shape in shapes:
+    print(shape.describe())      # one message, three answers
+`,
+  },
+  {
     id: "dict",
     title: "Counting with a dict",
     code: `words = "the cat and the hat".split()

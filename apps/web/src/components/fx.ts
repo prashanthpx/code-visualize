@@ -14,7 +14,7 @@
 import type { Frame, Ref, Step } from "../trace/types";
 import { EASE_OUT, MOVE_MS, RING_MS } from "./motion";
 
-interface Box {
+export interface Box {
   x: number;
   y: number;
   w: number;
@@ -40,7 +40,7 @@ export function scaleOf(el: HTMLElement): number {
   return w ? el.getBoundingClientRect().width / w : 1;
 }
 
-function screenBox(el: Element, stage: DOMRect): Box {
+export function screenBox(el: Element, stage: DOMRect): Box {
   const r = el.getBoundingClientRect();
   return { x: r.left - stage.left, y: r.top - stage.top, w: r.width, h: r.height };
 }
@@ -68,7 +68,7 @@ export function takeSnapshot(camera: HTMLElement | null): Snapshot | null {
   return snap;
 }
 
-function layer(camera: HTMLElement): HTMLElement {
+export function layer(camera: HTMLElement): HTMLElement {
   let fx = camera.querySelector<HTMLElement>(":scope > .fx");
   if (!fx) {
     fx = document.createElement("div");
@@ -79,7 +79,7 @@ function layer(camera: HTMLElement): HTMLElement {
   return fx;
 }
 
-const MARKS = ["landing", "born", "enter", "enter-frame"];
+const MARKS = ["landing", "born", "enter", "enter-frame", "c-rise", "c-landed", "c-refused-anim"];
 
 /** Stop every running effect (the learner jumped to another step). */
 export function clearEffects(camera: HTMLElement) {
@@ -123,7 +123,7 @@ function fly(fx: HTMLElement, from: Box, to: Box, text: string, cls: string) {
   anim.onfinish = () => el.remove();
 }
 
-function ghost(fx: HTMLElement, box: Box, html: string, frame: boolean) {
+export function ghost(fx: HTMLElement, box: Box, html: string, frame: boolean) {
   const tpl = document.createElement("template");
   tpl.innerHTML = html;
   const el = tpl.content.firstElementChild as HTMLElement | null;
@@ -155,9 +155,28 @@ function top(step: Step): Frame | undefined {
   return step.frames[step.frames.length - 1];
 }
 
-function mark(el: Element, cls: string, ms: number) {
+export function mark(el: Element, cls: string, ms: number) {
   el.classList.add(cls);
   window.setTimeout(() => el.classList.remove(cls), ms);
+}
+
+/** FLIP: every [data-flip] element that was on the old screen glides to its new place. Returns the new elements by key. */
+export function flipFrom(camera: HTMLElement, snap: Snapshot): Map<string, HTMLElement> {
+  const sr = camera.parentElement!.getBoundingClientRect();
+  const s = scaleOf(camera);
+  const now = new Map<string, HTMLElement>();
+  camera.querySelectorAll<HTMLElement>("[data-flip]").forEach((el) => now.set(el.dataset.flip!, el));
+  if (!snap.complete) return now;
+  for (const [key, el] of now) {
+    const old = snap.items.get(key);
+    if (!old) continue;
+    const nb = screenBox(el, sr);
+    const dx = (old.x - nb.x) / s;
+    const dy = (old.y - nb.y) / s;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+    el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: MOVE_MS, easing: EASE_OUT, id: "flip" });
+  }
+  return now;
 }
 
 export function playEffects(camera: HTMLElement, snap: Snapshot, prev: Step, step: Step, code: string) {
@@ -172,23 +191,7 @@ export function playEffects(camera: HTMLElement, snap: Snapshot, prev: Step, ste
   const toLocal = (b: Box): Box => ({ x: (b.x - (cr.left - sr.left)) / s, y: (b.y - (cr.top - sr.top)) / s, w: b.w / s, h: b.h / s });
 
   // 1. FLIP: frames and cards glide from the old place to the new place.
-  const now = new Map<string, HTMLElement>();
-  camera.querySelectorAll<HTMLElement>("[data-flip]").forEach((el) => now.set(el.dataset.flip!, el));
-  if (snap.complete) {
-    for (const [key, el] of now) {
-      const old = snap.items.get(key);
-      if (!old) continue;
-      const nb = screenBox(el, sr);
-      const dx = (old.x - nb.x) / s;
-      const dy = (old.y - nb.y) / s;
-      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
-      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], {
-        duration: MOVE_MS,
-        easing: EASE_OUT,
-        id: "flip",
-      });
-    }
-  }
+  const now = flipFrom(camera, snap);
 
   // 2. Values that travel to a name.
   // The line that ran: a value may fly from another name only if that name is in it.
