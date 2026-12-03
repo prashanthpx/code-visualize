@@ -1,12 +1,20 @@
-# codeanima — learn Python by watching it run
+# codeanima — see your code run
 
-Two parts on one engine:
+codeanima animates real programs, step by step. Python works today; Go is planned (it shows
+grayed out on the landing page and in the course tree).
 
-- **Learn** (`#/`): lessons in 5 beats — Hook, Predict, Watch, Tweak, Check. 18 lessons in
+- **Landing page** (`#/`): what codeanima is, a live demo that plays by itself (the
+  inheritance example in the 3D concept view), and one card for each language.
+- **Learn** (`#/python`): lessons in 5 beats — Hook, Predict, Watch, Tweak, Check. 18 lessons in
   Levels 1–4 now.
-- **Playground** (`#/play`): paste any Python program and watch it run step by step:
+- **Playground** (`#/python/play`, also `?ex=<example id>`): paste any Python program and watch it run step by step:
   frames, objects, arrows from names to objects, and a plain-English caption for every
   step.
+- **Course tree**: Language → Level → Lesson, then the Playground and its examples, with ✓ for
+  a lesson that is done. It is an open column on the course page. On the lesson and playground
+  pages it is a 44 px rail (the stage keeps its width): ☰ or `[` opens it over the page, and
+  **Pin** keeps it open as a column (kept in `localStorage`, key `codeanima-tree`).
+- Old links (`#/learn/<id>`, `#/play`, `#code=…`) still work: they move to the `#/python/…` routes.
 
 Python runs in the browser (Pyodide), so there is no server that executes code.
 
@@ -26,7 +34,7 @@ make setup     # build the dev images, install web dependencies (in a container)
 make dev       # start the playground
 ```
 
-Open `http://<this-host>:5173` (lessons) or `http://<this-host>:5173/#/play` (playground). To use a different port: `CODEANIMA_PORT=5200 make dev`.
+Open `http://<this-host>:5173` (landing page), `#/python` (lessons) or `#/python/play` (playground). To use a different port: `CODEANIMA_PORT=5200 make dev`.
 
 ## Commands
 
@@ -78,7 +86,7 @@ codeanima/
     │   ├── scripts/           # sync-assets (Pyodide + tracer into public/), Pyodide smoke test
     │   └── src/
     │       ├── lessons/       # lesson data (one file per level), schema, outcome check
-    │       ├── pages/         # Home (lesson list), Lesson (5 beats), Playground
+    │       ├── pages/         # Landing, Home (Python course), Lesson (5 beats), Playground
     │       ├── viz/           # player hook, shared view parts, share links
     │       ├── trace/         # types, worker client + runner context, captions, heap layout
     │       └── components/    # CodePane, MemoryView, Arrows, Timeline

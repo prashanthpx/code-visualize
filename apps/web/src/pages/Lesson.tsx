@@ -2,6 +2,7 @@
 // The Watch and Tweak beats use the same engine as the playground.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CodePane } from "../components/CodePane";
+import { CourseRail } from "../components/CourseNav";
 import { Stage } from "../components/Stage";
 import { Timeline } from "../components/Timeline";
 import { LEVELS, findLesson } from "../lessons";
@@ -30,7 +31,7 @@ export function LessonPage({ id }: { id: string }) {
         <TopBar current="learn" />
         <main className="page">
           <p>
-            There is no lesson with the name <code>{id}</code>. <a href={href.home}>Go to the lesson list.</a>
+            There is no lesson with the name <code>{id}</code>. <a href={href.lang()}>Go to the lesson list.</a>
           </p>
         </main>
       </div>
@@ -154,10 +155,12 @@ function LessonView({
     <div className="app">
       <TopBar current="learn" />
 
+      <div className="shell">
+      <CourseRail lang="python" here={{ kind: "lesson", id: lesson.id }} />
       <main className="lesson-grid">
         <section className="lesson-panel" aria-label="Lesson">
           <div className="crumbs">
-            <a href={href.home}>Level {lesson.level}</a> · {level?.title} · lesson {number}
+            <a href={href.lang()}>Level {lesson.level}</a> · {level?.title} · lesson {number}
           </div>
           <h1>{lesson.title}</h1>
           <ol className="beats" aria-label="Lesson steps">
@@ -288,7 +291,7 @@ function LessonView({
                         Next lesson: {next.title} →
                       </a>
                     ) : (
-                      <a className="button primary" href={href.home}>
+                      <a className="button primary" href={href.lang()}>
                         Back to the lesson list
                       </a>
                     )}
@@ -358,6 +361,7 @@ function LessonView({
           )}
         </section>
       </main>
+      </div>
 
       <footer className="bottom">
         <StepChanges trace={watching ? trace : null} index={index} note={note} />

@@ -976,3 +976,135 @@ kbd { font: 12px var(--mono); border: 1px solid var(--border); border-bottom-wid
 @media (max-width: 720px) {
   .switches { align-self: flex-end; }
 }
+
+/* ------------------------------------------------------------ landing page */
+/* What codeanima is, a live demo that plays by itself, and the languages.
+   A planned language is grayed out and is not a link. */
+.landing > * { max-width: 1180px; }
+.land-hero {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: center;
+  padding: 24px 0 8px;
+}
+.eyebrow { font: 600 12px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+.land-text h1 { font-size: 44px; line-height: 1.08; margin: 0 0 14px; letter-spacing: -0.02em; }
+.land-text p:not(.eyebrow) { font-size: 16.5px; color: var(--muted); margin: 0 0 22px; font-family: var(--sans); line-height: 1.55; }
+.hero-demo { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.hero-stage { height: 480px; box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.45); }
+.hero-stage .placeholder { margin: auto; }
+.hero-demo figcaption {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-size: 12px; color: var(--muted);
+}
+.hero-demo-actions { display: flex; align-items: center; gap: 12px; }
+.hero-demo-actions button { font-size: 12px; padding: 2px 10px; }
+.hero-demo-actions a { color: var(--accent); }
+
+.land-langs { margin-top: 36px; }
+.land-langs h2 { font-size: 20px; margin: 0 0 12px; }
+.lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.lang-card {
+  display: flex; align-items: center; gap: 14px; padding: 16px 18px; text-decoration: none; color: var(--text);
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  transition: border-color 160ms, transform 160ms var(--ease-out);
+}
+a.lang-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.lang-mark {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  font: 700 16px var(--mono); color: var(--on-accent); background: var(--accent);
+}
+.lang-mark.small { width: 20px; height: 20px; border-radius: 6px; font-size: 10px; display: inline-grid; }
+.lang-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.lang-body strong { font-size: 17px; }
+.lang-blurb { font: 13.5px var(--sans); color: var(--muted); }
+.lang-meta { font-size: 12px; color: var(--t-number); font-weight: 600; margin-top: 2px; }
+.lang-go { font-size: 20px; color: var(--accent); }
+/* Grayed out: a planned language. */
+.lang-card.planned { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; border-style: dashed; }
+.lang-card.planned .lang-mark { background: var(--muted); }
+.lang-card.planned .lang-meta { color: var(--muted); }
+.land-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 28px; }
+
+/* ------------------------------------------------------------ course tree */
+/* Language -> Level -> Lesson. On the course page it is an open column; on the lesson and
+   playground pages it is a rail (44 px) that opens a pop-over, or a pinned column. */
+.shell { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 0; position: relative; }
+.shell > .lesson-grid, .shell > .grid { padding-left: 10px; }
+.hub { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: 0; }
+.hub > .page { min-height: 0; }
+
+.tree-col {
+  width: 290px; min-height: 0; overflow: auto; margin: 12px 0 12px 16px; padding: 10px 8px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.hub-tree { margin-right: 0; }
+.tree-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px 8px; font-size: 13px; }
+.tree-head-actions { display: flex; gap: 6px; }
+.tree-pin, .tree-close { font-size: 12px; padding: 1px 8px; }
+.tree ul { list-style: none; margin: 0; padding: 0; }
+.tree ul ul { padding-left: 12px; }
+.tree-row {
+  display: flex; align-items: center; gap: 7px; width: 100%; padding: 4px 6px; border-radius: 6px;
+  font-size: 13px; color: var(--text); text-decoration: none; text-align: left; background: none; border: 0;
+}
+button.tree-row { cursor: pointer; }
+.tree-row:hover { background: var(--accent-soft); }
+.tree-lang-name { font-weight: 700; font-size: 14px; margin-top: 2px; }
+.tree-lang.planned { opacity: 0.45; filter: grayscale(1); cursor: not-allowed; }
+.tree-lang.planned .tree-row:hover { background: none; }
+.soon { margin-left: auto; font-size: 10.5px; border: 1px dashed var(--muted); border-radius: 8px; padding: 0 6px; color: var(--muted); }
+.caret { width: 10px; color: var(--muted); font-size: 11px; }
+.tree-level-n {
+  display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; flex: none;
+  background: var(--accent-soft); color: var(--accent); font: 700 10.5px var(--mono);
+}
+.tree-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-count { font-size: 11px; color: var(--muted); }
+.tree-count.all { color: var(--t-number); font-weight: 700; }
+.tree-mark { width: 14px; text-align: center; color: var(--muted); flex: none; font-size: 11px; }
+.tree-lesson.done .tree-mark { color: var(--t-number); font-weight: 700; }
+.tree-lesson.current, .tree-example.current { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
+.tree-lesson.current .tree-mark, .tree-example.current .tree-mark { color: var(--accent); }
+.tree-example { font-size: 12.5px; color: var(--muted); }
+.tree-lang + .tree-lang { margin-top: 6px; }
+
+.rail-box { position: relative; display: flex; }
+.rail {
+  width: 44px; margin: 12px 0 12px 16px; padding: 6px 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.rail-open { width: 32px; height: 32px; padding: 0; font-size: 16px; border-radius: 8px; }
+.rail-open.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.rail-level { font: 700 10.5px var(--mono); color: var(--accent); margin: 6px 0 2px; }
+.rail-dot {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  font-size: 11px; color: var(--muted); text-decoration: none;
+}
+.rail-dot:hover { background: var(--accent-soft); color: var(--text); }
+.rail-dot.done { color: var(--t-number); font-weight: 700; }
+.rail-dot.current { color: var(--accent); background: var(--accent-soft); }
+.tree-pop {
+  position: absolute; z-index: 40; top: 12px; left: 66px; width: 310px; max-height: calc(100% - 24px); overflow: auto;
+  padding: 10px 8px; background: var(--panel); border: 1px solid var(--accent); border-radius: var(--radius);
+  box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.55); animation: tree-in 180ms var(--ease-out);
+}
+@keyframes tree-in { from { opacity: 0; translate: -8px 0; } }
+@media (prefers-reduced-motion: reduce) { .tree-pop { animation: none; } a.lang-card:hover { transform: none; } }
+
+@media (max-width: 1180px) {
+  .land-hero { grid-template-columns: minmax(0, 1fr); }
+  .hub { grid-template-columns: minmax(0, 1fr); }
+  .hub-tree { display: none; }
+}
+@media (max-width: 820px) {
+  .land-text h1 { font-size: 32px; }
+  .hero-stage { height: 380px; }
+  .land-points { grid-template-columns: 1fr; }
+  .lang-grid { grid-template-columns: minmax(0, 1fr); }
+  /* The rail becomes a strip above the page; the tree opens as a full-width drawer. */
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .shell > .lesson-grid, .shell > .grid { padding-left: 12px; }
+  .rail-box { display: block; }
+  .rail { flex-direction: row; width: auto; margin: 12px 12px 0; padding: 4px 6px; flex-wrap: wrap; }
+  .rail-level { margin: 0 4px; }
+  .tree-pop { left: 12px; right: 12px; width: auto; top: 56px; max-height: 70vh; }
+}

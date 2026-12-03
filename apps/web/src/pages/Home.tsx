@@ -1,3 +1,4 @@
+import { CourseTree } from "../components/CourseNav";
 import { LESSONS, LEVELS } from "../lessons";
 import { useProgress } from "../progress";
 import { href } from "../router";
@@ -19,8 +20,15 @@ export function Home() {
   return (
     <div className="app">
       <TopBar current="learn" />
+      <div className="hub">
+        <aside className="tree-col hub-tree" aria-label="Course">
+          <CourseTree lang="python" here={{ kind: "hub" }} />
+        </aside>
       <main className="page home">
         <section className="hero">
+          <p className="crumbs">
+            <a href={href.home}>All languages</a> · Python
+          </p>
           <h1>Learn Python by watching it run.</h1>
           <p>
             Every lesson runs real Python in your browser. You see each name, each object and each call, one step at a
@@ -95,6 +103,7 @@ export function Home() {
         })}
         <p className="muted footnote">Progress is saved in this browser only.</p>
       </main>
+      </div>
     </div>
   );
 }

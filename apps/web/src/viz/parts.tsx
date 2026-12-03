@@ -104,7 +104,7 @@ function ThemeToggle() {
   );
 }
 
-export function TopBar({ children, current }: { children?: ReactNode; current: "learn" | "play" }) {
+export function TopBar({ children, current }: { children?: ReactNode; current: "home" | "learn" | "play" }) {
   const { status, python } = useRunner();
   return (
     <header className="top">
@@ -112,7 +112,7 @@ export function TopBar({ children, current }: { children?: ReactNode; current: "
         <a className="logo" href={href.home}>
           codeanima
         </a>
-        <a className={`nav${current === "learn" ? " on" : ""}`} href={href.home}>
+        <a className={`nav${current === "learn" ? " on" : ""}`} href={href.lang()}>
           Learn
         </a>
         <a className={`nav${current === "play" ? " on" : ""}`} href={href.play()}>

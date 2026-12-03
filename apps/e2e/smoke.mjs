@@ -215,7 +215,27 @@ await page.emulateMedia({ colorScheme: "light" });
 await page.goto(`${BASE}/#/`);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+// The landing page: Python is a link, Go is grayed out and is not a link; the demo plays by itself.
+await page.waitForSelector(".lang-card");
+check((await count(".lang-card")) === 2, `the landing page shows 2 languages: ${await count(".lang-card")}`);
+check(
+  (await count("a.lang-card")) === 1 && (await page.textContent(".lang-card.planned"))?.includes("Go"),
+  "Python is a link; Go is grayed out and is not a link",
+);
+await page.waitForSelector(".hero-demo .stage-wrap", { timeout: 30_000 });
+const demoAt = await page.textContent(".hero-demo figcaption");
+await page.waitForTimeout(3500);
+check(demoAt !== (await page.textContent(".hero-demo figcaption")), `the landing demo plays by itself: ${demoAt.trim().slice(0, 14)}…`);
+await page.screenshot({ path: `${OUT}/landing.png` });
+await page.goto(`${BASE}/#/go`);
+check((await page.textContent("h1"))?.includes("Go is coming soon"), "#/go says that Go is coming soon");
+await page.goto(`${BASE}/#/learn/recursion`);
+await page.waitForSelector(".lesson-panel h1");
+check((await page.evaluate(() => location.hash)) === "#/python/learn/recursion", "an old lesson link moves to #/python/learn/…");
+await page.click('a.lang-card, a.nav:has-text("Learn")');
 await page.waitForSelector(".lesson-card");
+check((await page.evaluate(() => location.hash)) === "#/python", "Learn opens the Python course at #/python");
+check((await count(".hub-tree .tree-lesson")) === 18, `the course page shows the open tree with 18 lessons: ${await count(".hub-tree .tree-lesson")}`);
 check((await count(".lesson-card")) === 18, `home lists 18 lessons: ${await count(".lesson-card")}`);
 await page.screenshot({ path: `${OUT}/home.png`, fullPage: true });
 
@@ -271,6 +291,29 @@ await page.click('a.nav:has-text("Learn")');
 await page.waitForSelector(".lesson-card");
 check((await count(".lesson-card.done")) === 1, "home marks lesson 1 as done");
 check((await page.textContent(".progress-line")).includes("1 of 18"), "home shows 1 of 18 done");
+check((await count(".hub-tree .tree-lesson.done")) === 1, "the tree marks lesson 1 as done");
+
+// The course tree on a lesson: a rail by default; "[" opens it; a click on a lesson goes there.
+await page.click('.hub-tree a.tree-lesson:has-text("Strings never change")');
+await page.waitForSelector(".rail");
+check(!(await count(".tree-pop")) && !(await count(".tree-col")), "the lesson page starts with the rail, not the open tree");
+check((await count(".rail-dot")) === 5 && (await count(".rail-dot.done")) === 1, "the rail shows the 5 lessons of level 1, one done");
+await page.keyboard.press("[");
+await page.waitForSelector(".tree-pop");
+check((await page.textContent(".tree-pop .tree-lesson.current"))?.includes("Strings never change"), "the tree marks the current lesson");
+check((await count(".tree-pop .tree-lang.planned")) === 1 && !(await count(".tree-pop .tree-lang.planned a")), "Go is grayed out in the tree");
+await page.click('.tree-pop button.tree-row:has-text("Functions")');
+await page.click('.tree-pop a.tree-lesson:has-text("Closures remember")');
+await page.waitForSelector('.lesson-panel h1:has-text("Closures remember")');
+check(!(await count(".tree-pop")), "a lesson in the tree opens and the tree closes");
+await page.keyboard.press("[");
+await page.click(".tree-pin");
+await page.waitForSelector(".tree-col");
+await page.reload();
+await page.waitForSelector(".lesson-panel h1");
+check((await count(".tree-col")) === 1, "a pinned tree stays open after a reload");
+await page.click(".tree-pin");
+check((await count(".rail")) === 1, "Fold puts the tree back in the rail");
 
 // Recursion lesson, dark mode, deep step.
 await page.emulateMedia({ colorScheme: "dark" });

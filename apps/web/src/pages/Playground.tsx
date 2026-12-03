@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CodePane } from "../components/CodePane";
+import { CourseRail } from "../components/CourseNav";
 import { Stage } from "../components/Stage";
 import { Timeline } from "../components/Timeline";
 import { EXAMPLES } from "../examples";
+import { href } from "../router";
 import { MAX_STEPS, useRunner } from "../trace/RunnerContext";
 import type { Ref, Trace } from "../trace/types";
 import { OutputBox, TopBar, codeMarks } from "../viz/parts";
@@ -17,14 +19,15 @@ export function Playground({ params }: { params: URLSearchParams }) {
     return {
       code: code ? (decodeCode(code) ?? undefined) : undefined,
       step: step ? Number(step) - 1 : undefined,
+      example: EXAMPLES.find((e) => e.id === params.get("ex")) ?? EXAMPLES[0],
     };
     // Read the link one time, when the page opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { status, failure, run: runCode } = useRunner();
-  const [code, setCode] = useState(initial.code ?? EXAMPLES[0].code);
-  const [stdin, setStdin] = useState(initial.code ? "" : (EXAMPLES[0].stdin ?? ""));
-  const [exampleId, setExampleId] = useState(initial.code ? "" : EXAMPLES[0].id);
+  const [code, setCode] = useState(initial.code ?? initial.example.code);
+  const [stdin, setStdin] = useState(initial.code ? "" : (initial.example.stdin ?? ""));
+  const [exampleId, setExampleId] = useState(initial.code ? "" : initial.example.id);
   const [trace, setTrace] = useState<Trace | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [inline, setInline] = useState(true);
@@ -38,7 +41,7 @@ export function Playground({ params }: { params: URLSearchParams }) {
       const t = await runCode(code, stdin);
       setTrace(t);
       player.reset(0);
-      window.history.replaceState(null, "", `#/play?code=${encodeCode(code)}`);
+      window.history.replaceState(null, "", href.play(`code=${encodeCode(code)}`));
       return t;
     } catch (err) {
       setTrace(null);
@@ -77,7 +80,7 @@ export function Playground({ params }: { params: URLSearchParams }) {
   };
 
   const share = async () => {
-    const url = `${window.location.origin}${window.location.pathname}#/play?code=${encodeCode(code)}&step=${index + 1}`;
+    const url = `${window.location.origin}${window.location.pathname}${href.play(`code=${encodeCode(code)}&step=${index + 1}`)}`;
     try {
       await navigator.clipboard.writeText(url);
       setNotice("Link copied.");
@@ -109,6 +112,8 @@ export function Playground({ params }: { params: URLSearchParams }) {
         </button>
       </TopBar>
 
+      <div className="shell">
+      <CourseRail lang="python" here={{ kind: "play", example: exampleId || undefined }} />
       <main className="grid">
         <section className="left">
           <div className="pane-head">
@@ -158,6 +163,7 @@ export function Playground({ params }: { params: URLSearchParams }) {
           )}
         </section>
       </main>
+      </div>
 
       <footer className="bottom">
         <StepChanges trace={trace} index={index} />
