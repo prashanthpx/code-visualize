@@ -2,11 +2,11 @@
 // Usage: node research/shot-example.mjs <example-id> <out-prefix> <step> [<step> ...]
 // Env: W, H (viewport), LENS=memory (switch to the Memory view), THEME=light, FULL=1 (the whole page), DPR=3 and CLIP="x,y,w,h" (a zoomed region).
 import { chromium } from "playwright";
-const BASE = process.env.PYNI_URL ?? "http://web:5173";
+const BASE = process.env.CODEANIMA_URL ?? "http://web:5173";
 const [id, prefix, ...steps] = process.argv.slice(2);
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: Number(process.env.W ?? 1440), height: Number(process.env.H ?? 900) }, deviceScaleFactor: Number(process.env.DPR ?? 1) });
-if (process.env.THEME === "light") await p.addInitScript(() => localStorage.setItem("pyni-theme", "light"));
+if (process.env.THEME === "light") await p.addInitScript(() => localStorage.setItem("codeanima-theme", "light"));
 await p.goto(`${BASE}/#/play`);
 await p.waitForSelector(".stage-wrap", { timeout: 90000 });
 await p.selectOption('select[aria-label="Examples"]', id);

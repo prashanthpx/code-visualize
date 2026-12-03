@@ -1,4 +1,4 @@
-"""Command line: python -m pyni_tracer program.py [--max-steps N] [--input LINE ...]
+"""Command line: python -m codeanima_tracer program.py [--max-steps N] [--input LINE ...]
 
 Writes the trace JSON to stdout. Used for build-time lesson traces.
 """
@@ -11,7 +11,7 @@ from .tracer import DEFAULT_MAX_STEPS, run
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="pyni_tracer")
+    parser = argparse.ArgumentParser(prog="codeanima_tracer")
     parser.add_argument("program", help="Python file to trace, or - for stdin")
     parser.add_argument("--max-steps", type=int, default=DEFAULT_MAX_STEPS)
     parser.add_argument("--input", action="append", default=[], help="one line for input()")

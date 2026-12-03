@@ -1,4 +1,4 @@
-# pyni — learn Python by watching it run
+# codeanima — learn Python by watching it run
 
 Two parts on one engine:
 
@@ -16,7 +16,7 @@ Design notes and the roadmap: [BRAINSTORM.md](BRAINSTORM.md).
 
 The host needs only **Docker (with Compose v2)** and **make**. No Python, Node or
 browsers on the host. Every tool runs in a container, and containers run as your
-user, so the files they write in this folder belong to you. To move pyni to another
+user, so the files they write in this folder belong to you. To move codeanima to another
 machine, copy this folder (or clone it) and run `make setup`.
 
 ## Quick start
@@ -26,7 +26,7 @@ make setup     # build the dev images, install web dependencies (in a container)
 make dev       # start the playground
 ```
 
-Open `http://<this-host>:5173` (lessons) or `http://<this-host>:5173/#/play` (playground). To use a different port: `PYNI_PORT=5200 make dev`.
+Open `http://<this-host>:5173` (lessons) or `http://<this-host>:5173/#/play` (playground). To use a different port: `CODEANIMA_PORT=5200 make dev`.
 
 ## Commands
 
@@ -34,7 +34,7 @@ Open `http://<this-host>:5173` (lessons) or `http://<this-host>:5173/#/play` (pl
 |---|---|
 | `make setup` | Build the dev images and install web dependencies |
 | `make dev` | Start the dev server (foreground). `make dev-bg` starts it in the background |
-| `make stop` | Stop all pyni containers |
+| `make stop` | Stop all codeanima containers |
 | `make test` | Run the tracer tests (pytest, Python 3.12) |
 | `make typecheck` | TypeScript check |
 | `make build` | Production build into `apps/web/dist` |
@@ -44,14 +44,14 @@ Open `http://<this-host>:5173` (lessons) or `http://<this-host>:5173/#/play` (pl
 | `make check` | `test` + `typecheck` + `build` + `smoke` + `lessons` |
 | `make e2e` | Browser test in headless Chromium (Playwright container). Screenshots go to `apps/e2e/screenshots/` |
 | `make trace FILE=x.py` | Print the trace JSON of a program |
-| `make prod` / `make prod-down` | Build and run the production image (nginx) on port 8380 (`PYNI_PROD_PORT` changes it) |
+| `make prod` / `make prod-down` | Build and run the production image (nginx) on port 8380 (`CODEANIMA_PROD_PORT` changes it) |
 | `make shell-py` / `make shell-node` | Open a shell in a dev container |
 | `make clean` | Remove `node_modules`, build output and copied assets |
 
 ## How it works
 
 ```
-CodeMirror editor ──► Web Worker: Pyodide (CPython 3.12) + pyni_tracer (sys.settrace)
+CodeMirror editor ──► Web Worker: Pyodide (CPython 3.12) + codeanima_tracer (sys.settrace)
                                    │ one step per line / call / return / exception
                                    ▼
                       trace JSON (frames, heap objects, output per step)
@@ -62,16 +62,16 @@ CodeMirror editor ──► Web Worker: Pyodide (CPython 3.12) + pyni_tracer (sy
 
 - The program runs to the end (or to the step limit) first. The trace is stored, so
   step back and the timeline slider are free.
-- The same `pyni_tracer` runs in CPython (tests, build-time traces) and in Pyodide.
+- The same `codeanima_tracer` runs in CPython (tests, build-time traces) and in Pyodide.
 - Captions are rule-based (from the trace diff), so they cannot invent behaviour.
 
 ## Layout
 
 ```
-pyni/
+codeanima/
 ├── Makefile, compose.yaml     # every command runs in a container
 ├── docker/                    # dev images (Python, Node), production image (nginx)
-├── packages/tracer/           # pyni_tracer (Python) + pytest tests
+├── packages/tracer/           # codeanima_tracer (Python) + pytest tests
 └── apps/
     ├── web/                   # Vite + React + TypeScript app (lessons + playground)
     │   ├── public/pyodide-worker.js
@@ -115,7 +115,7 @@ pyni/
 4. Run `make e2e` to check the lesson flow in a browser.
 
 The order of the lessons is the order in `apps/web/src/lessons/index.ts`. Learner progress
-is kept in the browser only (`localStorage`, key `pyni.progress.v1`).
+is kept in the browser only (`localStorage`, key `codeanima.progress.v1`).
 
 ## Motion rules
 
@@ -164,7 +164,7 @@ and 900 ms after each step) into `apps/e2e/screenshots/film-<name>.png`.
 
 ## Theme
 
-Dark is the default. The moon/sun button in the top bar switches to light. The choice is kept in `localStorage` (`pyni-theme`), and `index.html` applies it before the first paint. All colors are tokens in `styles.css`: `:root` is light, `:root[data-theme="dark"]` is dark.
+Dark is the default. The moon/sun button in the top bar switches to light. The choice is kept in `localStorage` (`codeanima-theme`), and `index.html` applies it before the first paint. All colors are tokens in `styles.css`: `:root` is light, `:root[data-theme="dark"]` is dark.
 
 The look (2026-12-02), inspired by designed-to-scale but with its own hues: dark is warm charcoal with cream text; light is warm paper. Accents are pastel: lavender (the accent), sage (changed), peach, sky. The UI font is JetBrains Mono and prose (captions, lesson text) is Inter; both come from npm (`@fontsource-variable/*`) and are bundled by Vite, so no font CDN is needed. Ligatures are off, so `<=` shows as two characters. In the 3D Concept view, blocks use six pastel hues (`.fam-0` to `.fam-5`, each with a deep `--edge` color) with dark text on them in both themes.
 
@@ -177,4 +177,4 @@ For code with classes, the stage has a `Concept | Memory` switch. Concept shows 
 - A method call sends a message token: into the object, up the tree, to the class that answers. A dot loops along that path while the method runs.
 - The story timeline (top) lists the beats of the program; a click jumps to one. The ideas checklist ticks each idea when the run reaches it. The caption has an idea tag (Inheritance, Polymorphism, ...).
 - Everything comes from the trace (`trace/concept.ts`), so it also works for the learner's own code. Try the "OOP tour" example.
-- A `3D | Flat` switch picks the style. 3D (`components/IsoView.tsx`, the default on wide screens) follows a close study of designed-to-scale (2026-12-03): soft 2:1 isometric blocks with rounded corners, gradient faces, one cream outline, a white rim, a blurred shadow and a sheen. All text is flat. A class block carries its name; its own methods are rows in a flat card next to it. The family tree lies on a diamond-grid floor, with "is a" links on the iso axes (one rounded bend, an arrowhead, a label pill). Objects are smaller blocks in the color of their class, with name tags above and an attribute card below. A method call sends an orange token along the links, up the tree, to the row that answers, and a green ring pops there; Python refusing an abstract class gives a red burst and a "can't build" pill. A legend and a Replay button sit at the top of the stage. Flat is the default below 720 px width. The choice is kept in localStorage (`pyni-concept-dim`).
+- A `3D | Flat` switch picks the style. 3D (`components/IsoView.tsx`, the default on wide screens) follows a close study of designed-to-scale (2026-12-03): soft 2:1 isometric blocks with rounded corners, gradient faces, one cream outline, a white rim, a blurred shadow and a sheen. All text is flat. A class block carries its name; its own methods are rows in a flat card next to it. The family tree lies on a diamond-grid floor, with "is a" links on the iso axes (one rounded bend, an arrowhead, a label pill). Objects are smaller blocks in the color of their class, with name tags above and an attribute card below. A method call sends an orange token along the links, up the tree, to the row that answers, and a green ring pops there; Python refusing an abstract class gives a red burst and a "can't build" pill. A legend and a Replay button sit at the top of the stage. Flat is the default below 720 px width. The choice is kept in localStorage (`codeanima-concept-dim`).

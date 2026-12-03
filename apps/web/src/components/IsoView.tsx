@@ -1,5 +1,5 @@
 // The 3D Concept view: soft isometric blocks on a floor, after a close study of
-// designed-to-scale (2026-12-03), drawn in pyni's own way.
+// designed-to-scale (2026-12-03), drawn in codeanima's own way.
 //   - A class is a rounded block (gradient faces, a cream outline, a white rim where
 //     the top meets the sides, a blurred shadow, a sheen on the top). Its name is flat
 //     text on the front edge, never slanted. Its own methods are rows in a flat card next

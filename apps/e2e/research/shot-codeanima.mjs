@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-const BASE = process.env.PYNI_URL ?? "http://web:5173";
+const BASE = process.env.CODEANIMA_URL ?? "http://web:5173";
 const [route, steps, out] = process.argv.slice(2);
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: Number(process.env.W ?? 1440), height: Number(process.env.H ?? 900) }, colorScheme: "dark" });

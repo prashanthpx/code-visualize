@@ -1,16 +1,16 @@
-# pyni — every target runs in a container. The host needs only Docker + make.
+# codeanima — every target runs in a container. The host needs only Docker + make.
 #   make setup   build images and install web dependencies
 #   make test    run the tracer tests
 #   make dev     start the playground at http://<host>:5173
 #   make check   tests + typecheck + build + Pyodide smoke test + lesson check
 #   make lessons run every lesson in Pyodide and check its answers
 #   make e2e     browser smoke test (headless Chromium in a container)
-#   make stop    stop all pyni containers
+#   make stop    stop all codeanima containers
 
 export HOST_UID := $(shell id -u)
 export HOST_GID := $(shell id -g)
 # Host names that may open the dev server (Vite blocks other Host headers).
-export PYNI_ALLOWED_HOSTS := $(shell hostname),$(shell hostname -f 2>/dev/null)
+export CODEANIMA_ALLOWED_HOSTS := $(shell hostname),$(shell hostname -f 2>/dev/null)
 
 COMPOSE := docker compose
 PY      := $(COMPOSE) run --rm py
@@ -70,11 +70,11 @@ check: test typecheck build smoke lessons
 
 trace:
 	@test -n "$(FILE)" || (echo "usage: make trace FILE=program.py" && exit 1)
-	@$(PY) python -m pyni_tracer /repo/$(FILE) --indent 2
+	@$(PY) python -m codeanima_tracer /repo/$(FILE) --indent 2
 
 prod:
 	$(COMPOSE) --profile prod up --build -d prod
-	@echo "pyni runs at http://localhost:$${PYNI_PROD_PORT:-8380}"
+	@echo "codeanima runs at http://localhost:$${CODEANIMA_PROD_PORT:-8380}"
 
 prod-down:
 	$(COMPOSE) --profile prod rm -sf prod
@@ -86,4 +86,4 @@ shell-node:
 	$(COMPOSE) run --rm node bash
 
 clean:
-	$(NODE) sh -c "rm -rf node_modules dist public/pyodide public/pyni_tracer.py"
+	$(NODE) sh -c "rm -rf node_modules dist public/pyodide public/codeanima_tracer.py"

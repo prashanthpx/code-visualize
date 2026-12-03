@@ -91,7 +91,7 @@ function ThemeToggle() {
   const flip = () => {
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem("pyni-theme", next);
+      localStorage.setItem("codeanima-theme", next);
     } catch {
       // Private mode: the choice lasts until the page reloads.
     }
@@ -110,7 +110,7 @@ export function TopBar({ children, current }: { children?: ReactNode; current: "
     <header className="top">
       <nav className="brand">
         <a className="logo" href={href.home}>
-          pyni
+          codeanima
         </a>
         <a className={`nav${current === "learn" ? " on" : ""}`} href={href.home}>
           Learn

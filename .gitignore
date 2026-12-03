@@ -1,7 +1,7 @@
 node_modules/
 dist/
 apps/web/public/pyodide/
-apps/web/public/pyni_tracer.py
+apps/web/public/codeanima_tracer.py
 __pycache__/
 *.pyc
 .env

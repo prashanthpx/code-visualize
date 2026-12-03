@@ -1,10 +1,10 @@
-// Filmstrip of pyni's step motion: for each step forward, frames at fixed times.
+// Filmstrip of codeanima's step motion: for each step forward, frames at fixed times.
 // Usage (e2e container): node research/filmstrip.mjs <name> <steps-to-skip> <steps-to-film> <code-file>
 import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 
 const [name, skipArg, filmArg, codeFile] = process.argv.slice(2);
-const BASE = process.env.PYNI_URL ?? "http://web:5173";
+const BASE = process.env.CODEANIMA_URL ?? "http://web:5173";
 const OUT = "/repo/apps/e2e/screenshots";
 const code = readFileSync(codeFile, "utf8");
 const b64 = Buffer.from(code).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

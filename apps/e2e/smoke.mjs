@@ -1,8 +1,8 @@
-// Browser smoke test: open pyni, wait for Pyodide, run examples, check the view.
+// Browser smoke test: open codeanima, wait for Pyodide, run examples, check the view.
 // Runs in the Playwright container: make e2e
 import { chromium } from "playwright";
 
-const BASE = process.env.PYNI_URL ?? "http://web:5173";
+const BASE = process.env.CODEANIMA_URL ?? "http://web:5173";
 const OUT = process.env.SHOT_DIR ?? "/repo/apps/e2e/screenshots";
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1400, height: 860 } });

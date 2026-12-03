@@ -1,5 +1,5 @@
 [project]
-name = "pyni-tracer"
+name = "codeanima-tracer"
 version = "0.1.0"
 description = "Record every execution step of a Python program for animation"
 requires-python = ">=3.12"

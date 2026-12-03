@@ -6,11 +6,11 @@ import { fileURLToPath } from "node:url";
 import { loadPyodide } from "pyodide";
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const tracer = readFileSync(join(web, "public", "pyni_tracer.py"), "utf8");
+const tracer = readFileSync(join(web, "public", "codeanima_tracer.py"), "utf8");
 
 const started = Date.now();
 const py = await loadPyodide();
-py.FS.writeFile("/home/pyodide/pyni_tracer.py", tracer);
+py.FS.writeFile("/home/pyodide/codeanima_tracer.py", tracer);
 py.runPython("import sys; sys.path.insert(0, '/home/pyodide')");
 console.log(`pyodide loaded in ${Date.now() - started} ms, Python ${py.runPython("import sys; sys.version.split()[0]")}`);
 
@@ -27,7 +27,7 @@ for (const [name, code] of Object.entries(cases)) {
   py.globals.set("_code", code);
   py.globals.set("_stdin", py.toPy(["Ada"]));
   const json = py.runPython(
-    "import json, pyni_tracer\njson.dumps(pyni_tracer.run(_code, list(_stdin), 300))",
+    "import json, codeanima_tracer\njson.dumps(codeanima_tracer.run(_code, list(_stdin), 300))",
   );
   const trace = JSON.parse(json);
   const ok = name === "infinite" ? trace.truncated : trace.error === null && trace.steps.length > 0;

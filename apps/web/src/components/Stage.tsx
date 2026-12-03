@@ -34,7 +34,7 @@ function LensSwitch({ lens, onChange }: { lens: Lens; onChange: (l: Lens) => voi
 }
 
 type Dim = "3d" | "flat";
-const DIM_KEY = "pyni-concept-dim";
+const DIM_KEY = "codeanima-concept-dim";
 
 function readDim(): Dim {
   try {

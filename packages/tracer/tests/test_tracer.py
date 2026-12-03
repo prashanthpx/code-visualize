@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from pyni_tracer import Tracer, run
+from codeanima_tracer import Tracer, run
 
 
 def last(trace):

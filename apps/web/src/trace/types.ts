@@ -1,4 +1,4 @@
-// Types for the trace JSON written by packages/tracer/pyni_tracer/tracer.py (version 1).
+// Types for the trace JSON written by packages/tracer/codeanima_tracer/tracer.py (version 1).
 
 export type Ref = string;
 

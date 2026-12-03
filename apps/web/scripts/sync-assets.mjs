@@ -1,7 +1,7 @@
 // Copy runtime assets into public/ so Vite serves them as plain files:
 //   - Pyodide (CPython in WebAssembly) from node_modules -> public/pyodide/
-//   - the tracer from packages/tracer -> public/pyni_tracer.py
-// We self-host Pyodide (no CDN), so pyni works offline and on any machine.
+//   - the tracer from packages/tracer -> public/codeanima_tracer.py
+// We self-host Pyodide (no CDN), so codeanima works offline and on any machine.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,8 +10,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const web = resolve(here, "..");
 const pyodideSrc = join(web, "node_modules", "pyodide");
 const pyodideDst = join(web, "public", "pyodide");
-const tracerSrc = resolve(web, "..", "..", "packages", "tracer", "pyni_tracer", "tracer.py");
-const tracerDst = join(web, "public", "pyni_tracer.py");
+const tracerSrc = resolve(web, "..", "..", "packages", "tracer", "codeanima_tracer", "tracer.py");
+const tracerDst = join(web, "public", "codeanima_tracer.py");
 
 if (!existsSync(pyodideSrc)) {
   console.error("pyodide is not installed. Run: make install");

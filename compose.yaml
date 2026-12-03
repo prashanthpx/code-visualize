@@ -1,7 +1,7 @@
 # Every tool runs in a container. The host needs only Docker (and make, for shortcuts).
 # The repo is bind-mounted at /repo. Containers run as the host user (HOST_UID/HOST_GID,
 # set by the Makefile), so files they write stay owned by you.
-name: pyni
+name: codeanima
 
 x-dev: &dev
   user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
@@ -15,7 +15,7 @@ services:
     build:
       context: docker
       dockerfile: python-dev.Dockerfile
-    image: pyni-py-dev
+    image: codeanima-py-dev
     working_dir: /repo/packages/tracer
     command: python -m pytest
 
@@ -24,7 +24,7 @@ services:
     build:
       context: docker
       dockerfile: node-dev.Dockerfile
-    image: pyni-node-dev
+    image: codeanima-node-dev
     working_dir: /repo/apps/web
     command: npm run build
 
@@ -33,12 +33,12 @@ services:
     build:
       context: docker
       dockerfile: node-dev.Dockerfile
-    image: pyni-node-dev
+    image: codeanima-node-dev
     working_dir: /repo/apps/web
     ports:
-      - "${PYNI_PORT:-5173}:5173"
+      - "${CODEANIMA_PORT:-5173}:5173"
     environment:
-      PYNI_ALLOWED_HOSTS: ${PYNI_ALLOWED_HOSTS:-}
+      CODEANIMA_ALLOWED_HOSTS: ${CODEANIMA_ALLOWED_HOSTS:-}
     command: npm run dev -- --host 0.0.0.0 --port 5173 --strictPort
 
   # Browser tests (headless Chromium). Needs the web service: make e2e
@@ -50,7 +50,7 @@ services:
     environment:
       HOME: /tmp
       npm_config_cache: /tmp/.npm
-      PYNI_URL: http://web:5173
+      CODEANIMA_URL: http://web:5173
     ipc: host
     command: sh -c "npm install --no-audit --no-fund >/dev/null && mkdir -p screenshots && npm run -s smoke"
 
@@ -60,6 +60,6 @@ services:
     build:
       context: .
       dockerfile: docker/web.Dockerfile
-    image: pyni-web
+    image: codeanima-web
     ports:
-      - "${PYNI_PROD_PORT:-8380}:80"
+      - "${CODEANIMA_PROD_PORT:-8380}:80"

@@ -24,7 +24,7 @@ Example that showed the gap: the `Payment(ABC)` / `CreditCard` / `UPI` program i
 
 ## 3. Scenes: one for each OOP idea
 
-Each scene uses facts that the tracer already records (see `packages/tracer/pyni_tracer/tracer.py` and `apps/web/src/trace/types.ts`).
+Each scene uses facts that the tracer already records (see `packages/tracer/codeanima_tracer/tracer.py` and `apps/web/src/trace/types.ts`).
 
 | Idea | Scene | Trace fact that drives it |
 |---|---|---|

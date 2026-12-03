@@ -1,4 +1,4 @@
-"""pyni_tracer: run Python code and record every execution step.
+"""codeanima_tracer: run Python code and record every execution step.
 
 The same file runs in two places:
 
@@ -43,7 +43,7 @@ import sys
 import types
 from typing import Any
 
-USER_FILE = "<pyni>"
+USER_FILE = "<codeanima>"
 TRACE_VERSION = 1
 DEFAULT_MAX_STEPS = 5000
 MAX_ITEMS = 50  # items shown per container; the rest is counted in "more"

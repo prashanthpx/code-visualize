@@ -1,4 +1,4 @@
-/* pyni — one visual language. Colors are tokens; dark mode redefines them. */
+/* codeanima — one visual language. Colors are tokens; dark mode redefines them. */
 :root {
   color-scheme: light;
   --bg: #f3eee6;
@@ -69,7 +69,7 @@
 
 /* Dark is the default theme (index.html sets data-theme before the first paint).
    Warm charcoal, cream text, pastel accents: lavender, sky, peach, sage. Inspired by
-   designed-to-scale, with pyni's own hues. */
+   designed-to-scale, with codeanima's own hues. */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #1a1815;

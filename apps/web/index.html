@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="pyni: paste any Python program and watch it run, step by step." />
-    <title>pyni — watch Python run</title>
+    <meta name="description" content="codeanima: paste any Python program and watch it run, step by step." />
+    <title>codeanima — watch Python run</title>
     <script>
       // The theme before the first paint: dark unless the learner picked light.
       try {
-        document.documentElement.dataset.theme = localStorage.getItem("pyni-theme") === "light" ? "light" : "dark";
+        document.documentElement.dataset.theme = localStorage.getItem("codeanima-theme") === "light" ? "light" : "dark";
       } catch {
         document.documentElement.dataset.theme = "dark";
       }
@@ -16,7 +16,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript>pyni needs JavaScript: it runs Python in your browser.</noscript>
+    <noscript>codeanima needs JavaScript: it runs Python in your browser.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -19,7 +19,7 @@ export interface LineMarks {
 }
 
 // Syntax colors come from CSS tokens, so light and dark themes both stay readable.
-const pyniHighlight = HighlightStyle.define([
+const codeanimaHighlight = HighlightStyle.define([
   { tag: [t.keyword, t.controlKeyword, t.definitionKeyword, t.moduleKeyword, t.operatorKeyword], color: "var(--syn-keyword)" },
   { tag: [t.function(t.definition(t.variableName)), t.definition(t.className)], color: "var(--syn-def)" },
   { tag: [t.string, t.special(t.string)], color: "var(--syn-string)" },
@@ -82,7 +82,7 @@ export function CodePane({
       extensions: [
         basicSetup,
         python(),
-        syntaxHighlighting(pyniHighlight),
+        syntaxHighlighting(codeanimaHighlight),
         marksField,
         editable.current.of(lockExtensions(readOnly)),
         EditorView.updateListener.of((u) => {

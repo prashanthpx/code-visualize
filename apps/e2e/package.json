@@ -1,5 +1,5 @@
 {
-  "name": "pyni-e2e",
+  "name": "codeanima-e2e",
   "private": true,
   "type": "module",
   "scripts": { "smoke": "node smoke.mjs" },

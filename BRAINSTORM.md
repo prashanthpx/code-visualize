@@ -1,4 +1,4 @@
-# pyni — Learn Python by Watching It Run
+# codeanima — Learn Python by Watching It Run
 
 Status: Draft v0.3 (2026-11-30)
 Scope: **All of Python**, from "what is a variable" to internals, taught with animations.
@@ -23,7 +23,7 @@ Most Python confusion is not syntax. It is the *mental model*:
 
 Text explains these badly. A good animation explains them in 20 seconds.
 
-pyni has **two products on one engine**:
+codeanima has **two products on one engine**:
 
 | Product | What it is | Who uses it |
 |---|---|---|
@@ -83,7 +83,7 @@ no Three.js. Our stack (React + SVG + CSS/Framer Motion) is enough.
 | Text enters with a 360 ms rise and fade; a spotlight ring (1.5 s) marks the new thing | The eye goes to what is new |
 | Strong art direction: paper grid background, isometric objects, mono font | It looks like a product, not a debugger |
 
-**Gaps in pyni v0.1 (honest):** steps jump (cards appear, arrows only fade); every value
+**Gaps in codeanima v0.1 (honest):** steps jump (cards appear, arrows only fade); every value
 looks like a generic card (Python Tutor look); captions describe bindings, not decisions;
 no "what changed" list; no cost meter; no persistent scene.
 
@@ -103,12 +103,12 @@ no "what changed" list; no cost meter; no persistent scene.
    valid index gets a badge under that cell, like `lo` / `mid` / `hi`); a two-pointer
    window fades the cells outside; bars for a list of numbers; a tree for objects with
    `left` / `right`.
-5. Art direction pass: a pyni identity (background, type, color) in light and dark.
+5. Art direction pass: a codeanima identity (background, type, color) in light and dark.
 
 Closest prior art: **Python Tutor** (pythontutor.com). It proves that "run any code, show
 frames and heap" works and that learners love it. Its weaknesses: static boxes with no
 motion, every data structure looks the same (a list of 1,000 items is a long row of boxes),
-no narration, no curriculum, dated UX. pyni = Python Tutor's idea + **smart layouts**
+no narration, no curriculum, dated UX. codeanima = Python Tutor's idea + **smart layouts**
 (section 4.3) + motion design + a curriculum.
 
 ---
@@ -157,7 +157,7 @@ None/bool). The same color everywhere, in light and dark themes.
  learner code (CodeMirror editor)
         │
         ▼
- Web Worker: Pyodide (real CPython 3.12+) + pyni_tracer (sys.settrace / sys.monitoring)
+ Web Worker: Pyodide (real CPython 3.12+) + codeanima_tracer (sys.settrace / sys.monitoring)
         │   records one step per line / call / return / exception
         ▼
  Trace JSON: [ step0, step1, ... ]   ← each step = line, frames, names → object ids, heap
@@ -183,7 +183,7 @@ Important design points:
 ### 4.3 Smart layouts ("lenses") — the key differentiator
 
 Python Tutor draws everything as boxes and arrows. That does not scale and it does not
-look like the learner's mental picture. pyni picks a **lens** for each object from its
+look like the learner's mental picture. codeanima picks a **lens** for each object from its
 type and from how the program uses it:
 
 | Detected in the trace | Lens (how we draw it) |
@@ -228,7 +228,7 @@ readable:
 
 | Part | Difficulty | Why | Estimate (1 senior engineer) |
 |---|---|---|---|
-| Tracer (`pyni_tracer`) | Low | `sys.settrace` gives every line/call/return; walk reachable objects from frames | 1–2 weeks |
+| Tracer (`codeanima_tracer`) | Low | `sys.settrace` gives every line/call/return; walk reachable objects from frames | 1–2 weeks |
 | Pyodide worker + limits | Low–medium | Load in a Web Worker; step limit; kill a runaway loop; `input()` | 1–2 weeks |
 | Code editor + sync highlight | Low | CodeMirror 6 line decorations | 1 week |
 | Default renderer (frames + heap cards + arrows) | Medium | Stable layout: objects must not jump between steps | 3–4 weeks |
@@ -412,7 +412,7 @@ Built (2026-12-02): a second "Concept" view for OOP code, next to the Memory vie
 | Testing with pytest | Collect → run → assert → report; fixtures wrap each test | T+S |
 | Mocks | A fake object stands in for the network call | T |
 | Logging vs print | Log records flow through logger → handler → output | S |
-| Debugging | pyni itself as a debugger: breakpoints, watch, step over | T |
+| Debugging | codeanima itself as a debugger: breakpoints, watch, step over | T |
 
 ### 6.7 Level 7 — Concurrency
 
@@ -521,9 +521,9 @@ in two modes.
 6. **Compare mode**: two programs in lockstep (`a += [1]` vs `a = a + [1]`; list vs
    generator memory; recursion vs loop).
 7. **Performance race**: loop vs comprehension vs NumPy with real timings.
-8. **Traceback explainer**: paste an error and its code; pyni replays the run to the
+8. **Traceback explainer**: paste an error and its code; codeanima replays the run to the
    error.
-9. **Embeddable widget**: `<pyni-viz code="...">` for blogs, docs and internal wikis.
+9. **Embeddable widget**: `<codeanima-viz code="...">` for blogs, docs and internal wikis.
 
 **Later:**
 
@@ -542,7 +542,7 @@ in two modes.
 | Site | Astro (static) + React islands + MDX lessons | Pre-rendered text; interactive parts only where needed |
 | Editor | CodeMirror 6 | Small, Python mode, line decorations |
 | Runtime | Pyodide in a Web Worker | Real CPython in the browser; no server cost; kill runaway code |
-| Tracer | `pyni_tracer` (Python, `sys.settrace`; `sys.monitoring` where available) | Same code at build time (CPython) and in the browser |
+| Tracer | `codeanima_tracer` (Python, `sys.settrace`; `sys.monitoring` where available) | Same code at build time (CPython) and in the browser |
 | Renderer | SVG + Motion (Framer Motion) | State → animated diff; crisp; accessible |
 | Layout | elkjs for graphs + custom layouts per lens | Stable positions across steps |
 | Progress | `localStorage` first | No login wall |
@@ -580,14 +580,14 @@ the client when the learner scrubs.
 ### 9.3 Repo layout
 
 ```
-pyni/
+codeanima/
 ├── BRAINSTORM.md
 ├── apps/web/                # Astro site: Learn + Visualize
 │   ├── src/lessons/         # MDX lessons by level
 │   ├── src/viz/             # CodePane, MemoryView, Timeline, Caption
 │   ├── src/lenses/          # array, stack, queue, grid, tree, linked-list, dict, graph
 │   └── src/scenes/          # bespoke scenes (dict internals, GIL, floats, ...)
-├── packages/tracer/         # pyni_tracer + pytest tests
+├── packages/tracer/         # codeanima_tracer + pytest tests
 ├── packages/trace-schema/   # JSON schema + TS types
 └── tools/build-traces/      # run every lesson in CI; fail on drift
 ```
@@ -596,7 +596,7 @@ pyni/
 
 ## 10. How to go about it (phased plan)
 
-1. **Spike (1–2 weeks)**: `pyni_tracer` in CPython. Trace 5 programs: aliasing, a function
+1. **Spike (1–2 weeks)**: `codeanima_tracer` in CPython. Trace 5 programs: aliasing, a function
    call, recursion (factorial), a generator, a linked list. Write the trace JSON.
 2. **Engine proof (2–3 weeks)**: Pyodide worker + editor + default renderer with diff
    animation. Goal: paste any small program and step through it.

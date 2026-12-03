@@ -12,8 +12,8 @@ export interface LessonProgress {
 }
 
 type Store = Record<string, LessonProgress>;
-const KEY = "pyni.progress.v1";
-const EVENT = "pyni-progress";
+const KEY = "codeanima.progress.v1";
+const EVENT = "codeanima-progress";
 
 function load(): Store {
   try {

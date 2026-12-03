@@ -136,7 +136,7 @@ export function Playground({ params }: { params: URLSearchParams }) {
           {(runError || failure) && <div className="banner error">{runError ?? failure}</div>}
           {trace?.truncated && (
             <div className="banner">
-              The program ran more than {MAX_STEPS.toLocaleString()} steps. pyni shows the first{" "}
+              The program ran more than {MAX_STEPS.toLocaleString()} steps. codeanima shows the first{" "}
               {MAX_STEPS.toLocaleString()}.
             </div>
           )}

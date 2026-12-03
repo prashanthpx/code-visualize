@@ -1,4 +1,4 @@
-// One motion language for pyni (BRAINSTORM.md sections 2.1 and 7.2).
+// One motion language for codeanima (BRAINSTORM.md sections 2.1 and 7.2).
 //   MOVE: something travels (an arrow end, a value, a card)   600 ms, ease-out
 //   TEXT: text and small parts come in                         360 ms
 //   RING: a ring marks a new object                            1200 ms

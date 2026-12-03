@@ -2,7 +2,7 @@
 FROM node:22-slim AS build
 ENV npm_config_update_notifier=false npm_config_fund=false
 WORKDIR /repo
-COPY packages/tracer/pyni_tracer packages/tracer/pyni_tracer
+COPY packages/tracer/codeanima_tracer packages/tracer/codeanima_tracer
 COPY apps/web/package.json apps/web/package-lock.json apps/web/
 RUN cd apps/web && npm ci
 COPY apps/web apps/web
