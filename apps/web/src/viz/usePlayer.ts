@@ -65,6 +65,8 @@ export function usePlayer(
         return;
       }
       if (!enabled || count === 0) return;
+      // Shift + arrow and the other modifiers belong to the page (for example: next scene).
+      if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "ArrowRight") seek(index + 1);
       else if (e.key === "ArrowLeft") seek(index - 1);
       else if (e.key === "Home") seek(0);

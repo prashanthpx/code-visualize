@@ -1,11 +1,13 @@
 // The landing page: what codeanima is, a live animation, and the languages.
 // A planned language is grayed out and is not a link.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { SearchBox } from "../components/SearchBox";
 import { Stage } from "../components/Stage";
 import { conceptBeats } from "../trace/concept";
 import { EXAMPLES } from "../examples";
 import { LANGUAGES } from "../languages";
-import { LESSONS } from "../lessons";
+import { LESSONS, LEVELS } from "../lessons";
+import { lessonMinutes } from "../lessons/scenes";
 import { useProgress } from "../progress";
 import { href } from "../router";
 import { useRunner } from "../trace/RunnerContext";
@@ -25,6 +27,8 @@ const POINTS: [string, string][] = [
 export function Landing() {
   const { store } = useProgress();
   const done = LESSONS.filter((l) => store[l.id]?.done).length;
+  const nextLesson = LESSONS.find((l) => !store[l.id]?.done) ?? LESSONS[0];
+  const [query, setQuery] = useState("");
   return (
     <div className="app">
       <TopBar current="home" />
@@ -37,9 +41,15 @@ export function Landing() {
               codeanima runs real programs in your browser and animates every step. You see each name, each object and
               each call. Then you change the code and watch your own version.
             </p>
+            <SearchBox
+              value={query}
+              onChange={setQuery}
+              className="land-search"
+              placeholder="Search a concept: lists, recursion, closures…"
+            />
             <div className="hero-actions">
-              <a className="button primary" href={href.lang("python")}>
-                {done > 0 ? "Continue with Python" : "Start with Python"} →
+              <a className="button primary" href={done > 0 ? href.lesson(nextLesson.id) : href.lang("python")}>
+                {done > 0 ? `Continue: ${nextLesson.title}` : "Start with Python"} →
               </a>
               <a className="button" href={href.play()}>
                 Open the playground
@@ -48,6 +58,27 @@ export function Landing() {
           </div>
           <HeroDemo />
         </section>
+
+        <dl className="land-stats" aria-label="The course in numbers">
+          <div>
+            <dt>Levels</dt>
+            <dd>{LEVELS.length}</dd>
+          </div>
+          <div>
+            <dt>Lessons</dt>
+            <dd>{LESSONS.length}</dd>
+          </div>
+          <div>
+            <dt>Playground examples</dt>
+            <dd>{EXAMPLES.length}</dd>
+          </div>
+          <div>
+            <dt>Completed</dt>
+            <dd>
+              {done}/{LESSONS.length}
+            </dd>
+          </div>
+        </dl>
 
         <section className="land-langs" aria-labelledby="langs-h">
           <h2 id="langs-h">Languages</h2>
@@ -76,6 +107,40 @@ export function Landing() {
                 </div>
               ),
             )}
+          </div>
+        </section>
+
+        <section className="land-course" aria-labelledby="course-h">
+          <p className="eyebrow">Python course</p>
+          <h2 id="course-h">From names to generators</h2>
+          <div className="level-grid">
+            {LEVELS.map((level) => {
+              const lessons = LESSONS.filter((l) => l.level === level.level);
+              const doneHere = lessons.filter((l) => store[l.id]?.done).length;
+              return (
+                <article key={level.level} className="level-card">
+                  <header>
+                    <span className="level-card-n">Level {String(level.level).padStart(2, "0")}</span>
+                    <span className={`level-card-count${doneHere === lessons.length ? " all" : ""}`}>
+                      {doneHere}/{lessons.length}
+                    </span>
+                  </header>
+                  <h3>{level.title}</h3>
+                  <p>{level.blurb}</p>
+                  <ol>
+                    {lessons.map((l) => (
+                      <li key={l.id}>
+                        <a href={href.lesson(l.id)} className={store[l.id]?.done ? "done" : ""}>
+                          <span className="tree-mark" aria-hidden="true">{store[l.id]?.done ? "✓" : "○"}</span>
+                          <span className="tree-text">{l.title}</span>
+                          <span className="tree-min">{lessonMinutes(l)}m</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </article>
+              );
+            })}
           </div>
         </section>
 

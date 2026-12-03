@@ -227,10 +227,17 @@ const demoAt = await page.textContent(".hero-demo figcaption");
 await page.waitForTimeout(3500);
 check(demoAt !== (await page.textContent(".hero-demo figcaption")), `the landing demo plays by itself: ${demoAt.trim().slice(0, 14)}…`);
 await page.screenshot({ path: `${OUT}/landing.png` });
+check((await count(".land-stats dd")) === 4, "the landing page shows 4 numbers about the course");
+check((await count(".level-card")) === 4 && (await count(".level-card ol a")) === 18, "the landing page shows 4 level cards with 18 lessons");
+await page.fill(".land-search input", "recursion");
+check((await page.textContent(".land-search .search-hit.on"))?.includes("Recursion and the call stack"), "the landing search finds the recursion lesson");
+await page.keyboard.press("Enter");
+await page.waitForSelector('.lesson-head h1:has-text("Recursion")');
+check(true, "Enter in the search opens the lesson");
 await page.goto(`${BASE}/#/go`);
 check((await page.textContent("h1"))?.includes("Go is coming soon"), "#/go says that Go is coming soon");
 await page.goto(`${BASE}/#/learn/recursion`);
-await page.waitForSelector(".lesson-panel h1");
+await page.waitForSelector(".lesson-head h1");
 check((await page.evaluate(() => location.hash)) === "#/python/learn/recursion", "an old lesson link moves to #/python/learn/…");
 await page.click('a.lang-card, a.nav:has-text("Learn")');
 await page.waitForSelector(".lesson-card");
@@ -240,8 +247,8 @@ check((await count(".lesson-card")) === 18, `home lists 18 lessons: ${await coun
 await page.screenshot({ path: `${OUT}/home.png`, fullPage: true });
 
 await page.click('a.button:has-text("Start lesson 1")');
-await page.waitForSelector(".lesson-panel h1");
-check((await page.textContent(".lesson-panel h1")) === "Names and objects", "lesson 1 opens");
+await page.waitForSelector(".lesson-head h1");
+check((await page.textContent(".lesson-head h1")) === "Names and objects", "lesson 1 opens");
 await page.waitForSelector('.status[data-status="ready"]', { timeout: 90_000 });
 check((await page.textContent(".placeholder"))?.includes("prediction first"), "memory is hidden before the prediction");
 check(await page.locator('.beat:has-text("Watch")').isDisabled(), "Watch is locked before the prediction");
@@ -284,8 +291,8 @@ await page.waitForSelector(".finish");
 check((await count(".explain")) === questions, `every check answer is explained (${questions})`);
 await page.screenshot({ path: `${OUT}/lesson-check.png` });
 await page.click('a.button:has-text("Next lesson:")');
-await page.waitForSelector(".lesson-panel h1");
-check((await page.textContent(".lesson-panel h1")) === "Strings never change", "next lesson opens");
+await page.waitForSelector(".lesson-head h1");
+check((await page.textContent(".lesson-head h1")) === "Strings never change", "next lesson opens");
 
 await page.click('a.nav:has-text("Learn")');
 await page.waitForSelector(".lesson-card");
@@ -304,16 +311,22 @@ check((await page.textContent(".tree-pop .tree-lesson.current"))?.includes("Stri
 check((await count(".tree-pop .tree-lang.planned")) === 1 && !(await count(".tree-pop .tree-lang.planned a")), "Go is grayed out in the tree");
 await page.click('.tree-pop button.tree-row:has-text("Functions")');
 await page.click('.tree-pop a.tree-lesson:has-text("Closures remember")');
-await page.waitForSelector('.lesson-panel h1:has-text("Closures remember")');
+await page.waitForSelector('.lesson-head h1:has-text("Closures remember")');
 check(!(await count(".tree-pop")), "a lesson in the tree opens and the tree closes");
 await page.keyboard.press("[");
 await page.click(".tree-pin");
 await page.waitForSelector(".tree-col");
 await page.reload();
-await page.waitForSelector(".lesson-panel h1");
+await page.waitForSelector(".lesson-head h1");
 check((await count(".tree-col")) === 1, "a pinned tree stays open after a reload");
 await page.click(".tree-pin");
 check((await count(".rail")) === 1, "Fold puts the tree back in the rail");
+await page.keyboard.press("/");
+await page.waitForSelector(".tree-pop .search input:focus");
+await page.keyboard.type("dict");
+await page.keyboard.press("Enter");
+await page.waitForSelector('.lesson-head h1:has-text("Dictionaries")');
+check(!(await count(".tree-pop")), "/ opens the tree search, and Enter opens the first result");
 
 // Recursion lesson, dark mode, deep step.
 await page.emulateMedia({ colorScheme: "dark" });
@@ -415,6 +428,36 @@ for (let i = 0; i < 8 && !sawFlip; i++) {
   sawFlip = await page.evaluate(() => document.getAnimations().some((a) => a.id === "flip"));
 }
 check(sawFlip, "frames and cards glide (FLIP) when the layout changes");
+
+// The story: written scenes, the scene bar, Shift+→, the goals, the key idea, Up next, guided mode.
+await page.goto(`${BASE}/#/python/learn/recursion`);
+await page.waitForSelector('.status[data-status="ready"]', { timeout: 90_000 });
+await page.click('button:has-text("Next: predict")');
+await page.click('.option:text-is("4")');
+await page.click('button:has-text("Watch it run")');
+await page.waitForSelector(".scene", { timeout: 20_000 });
+check((await count(".scene-bar li")) === 7, `the recursion lesson has 7 scenes in the scene bar: ${await count(".scene-bar li")}`);
+check((await page.textContent(".scene-title"))?.includes("A function that calls itself"), "the first scene shows at step 1");
+check((await count(".scene-goals li")) === 3 && (await count(".scene-key")) === 1, "the first scene shows the goals and a key idea");
+await page.keyboard.press("Shift+ArrowRight");
+await page.waitForTimeout(200);
+check((await page.textContent(".scene-count"))?.includes("Scene 2 / 7"), "Shift+→ goes to the next scene");
+await page.click('.scene-bar button:has-text("Base case")');
+await page.waitForTimeout(300);
+check((await page.textContent(".step-count"))?.includes("step 15 /"), `a click on "Base case" goes to step 15: ${await page.textContent(".step-count")}`);
+check((await count(".frame")) === 5, `the base case shows 4 fact frames and the global frame: ${await count(".frame")}`);
+check((await count(".scene-bar li.past")) === 4, "the scene bar marks the 4 scenes before as seen");
+await page.keyboard.press("End");
+await page.waitForTimeout(200);
+check((await page.textContent(".scene-next"))?.includes("Closures remember"), "the last scene shows Up next");
+check((await count(".scene .verdict.is-right")) === 1, "the last scene confirms the prediction");
+await page.click('.scene-bar button:has-text("Coming back")');
+await page.selectOption('select[aria-label="Speed"]', "4");
+await page.click('.scene-controls button:has-text("Guided")');
+check((await page.textContent(".scene-controls button"))?.includes("Stop guide"), "guided mode starts");
+await page.waitForFunction(() => document.querySelector(".scene-count")?.textContent?.includes("Scene 7 / 7"), null, { timeout: 40_000 });
+check((await page.textContent(".step-count"))?.includes("step 20 / 20"), "guided mode tells a scene, plays its steps and stops at the next scene");
+await page.click('.scene-controls button:has-text("Stop guide")');
 
 check((await page.evaluate(() => document.documentElement.dataset.theme)) === "dark", "dark is the default theme");
 await page.click(".theme-toggle");

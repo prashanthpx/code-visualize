@@ -1,12 +1,14 @@
 // One lesson: Hook -> Predict -> Watch -> Tweak -> Check (BRAINSTORM.md section 7).
 // The Watch and Tweak beats use the same engine as the playground.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CodePane } from "../components/CodePane";
 import { CourseRail } from "../components/CourseNav";
 import { Stage } from "../components/Stage";
+import { SceneBar, ScenePanel } from "../components/Story";
 import { Timeline } from "../components/Timeline";
 import { LEVELS, findLesson } from "../lessons";
 import { missOutcome } from "../lessons/outcome";
+import { lessonMinutes, sceneIndexAt, sceneStarts, speakable } from "../lessons/scenes";
 import type { Choice, Lesson as LessonData } from "../lessons/types";
 import { useProgress } from "../progress";
 import { href } from "../router";
@@ -14,6 +16,7 @@ import { MAX_STEPS, useRunner } from "../trace/RunnerContext";
 import type { Ref, Trace } from "../trace/types";
 import { OutputBox, Prose, Rich, TopBar, codeMarks } from "../viz/parts";
 import { StepChanges } from "../viz/StepInfo";
+import { useNarrator } from "../viz/useNarrator";
 import { usePlayer } from "../viz/usePlayer";
 
 const BEATS = ["Hook", "Predict", "Watch", "Tweak", "Check"] as const;
@@ -103,6 +106,88 @@ function LessonView({
   });
   const { index } = player;
 
+  // The story: written scenes over the run of the lesson code (not over a tweak).
+  const story = !!lesson.scenes && trace !== null && trace.code === lesson.code;
+  const scenes = lesson.scenes ?? [];
+  const starts = useMemo(() => (story && trace ? sceneStarts(scenes, trace) : []), [story, trace, scenes]);
+  const sceneIdx = story ? sceneIndexAt(starts, index) : 0;
+  const narrator = useNarrator();
+  const [guided, setGuided] = useState(false);
+  const narrated = useRef(-1);
+
+  const goScene = (i: number) => {
+    setGuided(false);
+    const at = starts[Math.max(0, Math.min(scenes.length - 1, i))];
+    if (at !== null && at !== undefined) player.seek(at);
+  };
+  const toggleGuided = () => {
+    if (guided) {
+      setGuided(false);
+      narrator.stop();
+      if (player.playing) player.togglePlay();
+      return;
+    }
+    narrated.current = -1;
+    if (player.atEnd) player.reset(0);
+    else if (player.playing) player.togglePlay();
+    setGuided(true);
+  };
+
+  // Guided mode: tell the scene (aloud when the voice is on), then play its steps.
+  // At the start of the next scene, stop and tell that scene.
+  const sceneText = (i: number) => (scenes[i] ? speakable(`${scenes[i].title}. ${scenes[i].body}`) : "");
+  useEffect(() => {
+    if (!guided || !story) return;
+    if (player.playing) {
+      // seek() pauses in place. togglePlay() at the last step would start again from step 1.
+      if (starts[sceneIdx] === index && narrated.current !== sceneIdx) player.seek(index);
+      return;
+    }
+    if (narrated.current === sceneIdx) return;
+    narrated.current = sceneIdx;
+    narrator.speak(sceneText(sceneIdx), () => {
+      if (player.atEnd) setGuided(false);
+      else player.togglePlay();
+    });
+    // sceneText reads scenes, which come with the lesson.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guided, story, player.playing, index, sceneIdx, starts, player.atEnd]);
+
+  // Read aloud without guided mode: tell each new scene when the learner reaches it.
+  const told = useRef(-1);
+  useEffect(() => {
+    if (!story || guided || !narrator.voice || beat !== WATCH) return;
+    if (told.current === sceneIdx) return;
+    told.current = sceneIdx;
+    narrator.speak(sceneText(sceneIdx));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [story, guided, narrator.voice, sceneIdx, beat]);
+
+  // Leaving Watch stops the story.
+  useEffect(() => {
+    if (beat !== WATCH) {
+      setGuided(false);
+      narrator.stop();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [beat]);
+
+  // Shift + arrow: the next or the previous scene. G: guided mode.
+  useEffect(() => {
+    if (!story || beat !== WATCH) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.closest(".cm-editor, input, textarea, select")) return;
+      if (e.shiftKey && e.key === "ArrowRight") goScene(sceneIdx + 1);
+      else if (e.shiftKey && e.key === "ArrowLeft") goScene(sceneIdx - 1);
+      else if ((e.key === "g" || e.key === "G") && !e.ctrlKey && !e.metaKey) toggleGuided();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   // Trace the lesson code as soon as Python is ready, so Watch starts at once.
   useEffect(() => {
     if (status === "ready" && !ranStarter.current) {
@@ -157,12 +242,22 @@ function LessonView({
 
       <div className="shell">
       <CourseRail lang="python" here={{ kind: "lesson", id: lesson.id }} />
-      <main className="lesson-grid">
-        <section className="lesson-panel" aria-label="Lesson">
-          <div className="crumbs">
-            <a href={href.lang()}>Level {lesson.level}</a> · {level?.title} · lesson {number}
+      <main className={`lesson-grid${story && beat === WATCH ? " is-story" : ""}`}>
+        <header className="lesson-head">
+          <div>
+            <div className="crumbs">
+              <a href={href.lang()}>Python</a> · <a href={href.lang()}>Level {lesson.level}</a> · {level?.title} · lesson{" "}
+              {number}
+            </div>
+            <h1>{lesson.title}</h1>
           </div>
-          <h1>{lesson.title}</h1>
+          <div className="lesson-badges">
+            <span className="badge level-badge">Level {lesson.level}</span>
+            <span className="badge">{lessonMinutes(lesson)} min</span>
+            {lesson.scenes && <span className="badge">{lesson.scenes.length} scenes</span>}
+          </div>
+        </header>
+        <section className="lesson-panel" aria-label="Lesson">
           <ol className="beats" aria-label="Lesson steps">
             {BEATS.map((name, i) => {
               const locked = i > reached || (i >= WATCH && picked === null);
@@ -206,7 +301,55 @@ function LessonView({
               </>
             )}
 
-            {beat === WATCH && (
+            {beat === WATCH && story && trace && (
+              <>
+                <ScenePanel
+                  lesson={lesson}
+                  next={next}
+                  scenes={scenes}
+                  starts={starts}
+                  current={sceneIdx}
+                  trace={trace}
+                  index={index}
+                  onScene={goScene}
+                  controls={
+                    <>
+                      <button className={guided ? "on" : ""} onClick={toggleGuided} aria-pressed={guided}>
+                        {guided ? "❚❚ Stop guide" : "▶ Guided"}
+                      </button>
+                      {narrator.supported && (
+                        <label className="toggle">
+                          <input
+                            type="checkbox"
+                            checked={narrator.voice}
+                            onChange={(e) => narrator.setVoice(e.target.checked)}
+                          />
+                          Read aloud
+                        </label>
+                      )}
+                    </>
+                  }
+                >
+                  {sawEnd && picked !== null && (
+<div className={`verdict ${picked === lesson.predict.answer ? "is-right" : "is-wrong"}`}>
+                    <p>
+                      <strong>{picked === lesson.predict.answer ? "Your prediction was correct." : "Not this time."}</strong>{" "}
+                      You chose <Rich text={lesson.predict.options[picked]} />. The answer is{" "}
+                      <Rich text={lesson.predict.options[lesson.predict.answer]} />.
+                    </p>
+                    <p>
+                      <Rich text={lesson.predict.explain} />
+                    </p>
+                  </div>
+)}
+                </ScenePanel>
+                <button className={sawEnd ? "primary" : ""} onClick={() => go(TWEAK)}>
+                  Next: change the code →
+                </button>
+              </>
+            )}
+
+            {beat === WATCH && !story && (
               <>
                 <p className="lead">
                   Step with <kbd>→</kbd> or press <strong>Play</strong>. Read the text below the picture at each
@@ -364,7 +507,11 @@ function LessonView({
       </div>
 
       <footer className="bottom">
-        <StepChanges trace={watching ? trace : null} index={index} note={note} />
+        {story && beat === WATCH ? (
+          <SceneBar scenes={scenes} starts={starts} current={sceneIdx} onScene={goScene} />
+        ) : (
+          <StepChanges trace={watching ? trace : null} index={index} note={note} />
+        )}
         <Timeline
           index={index}
           count={watching ? player.count : 0}

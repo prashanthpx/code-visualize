@@ -4,16 +4,25 @@ codeanima animates real programs, step by step. Python works today; Go is planne
 grayed out on the landing page and in the course tree).
 
 - **Landing page** (`#/`): what codeanima is, a live demo that plays by itself (the
-  inheritance example in the 3D concept view), and one card for each language.
+  inheritance example in the 3D concept view), a course search, the course in numbers, one
+  card for each language, and one card for each level with its lessons.
 - **Learn** (`#/python`): lessons in 5 beats — Hook, Predict, Watch, Tweak, Check. 18 lessons in
-  Levels 1–4 now.
+  Levels 1–4 now. Watch can be told as a **story**: 3 to 8 written scenes (a tag, a title,
+  short text, a key idea, "what changed in this scene" and "up next"), a named scene bar above
+  the step slider, and **Guided** mode (`G`), which tells a scene, plays its steps and stops at
+  the next scene. **Read aloud** uses the browser's own voice (Web Speech API; key
+  `codeanima-voice`). Three lessons have scenes now: `two-names-one-list`,
+  `shallow-and-deep-copy` and `recursion`. The other lessons use the step text.
 - **Playground** (`#/python/play`, also `?ex=<example id>`): paste any Python program and watch it run step by step:
   frames, objects, arrows from names to objects, and a plain-English caption for every
   step.
 - **Course tree**: Language → Level → Lesson, then the Playground and its examples, with ✓ for
-  a lesson that is done. It is an open column on the course page. On the lesson and playground
-  pages it is a 44 px rail (the stage keeps its width): ☰ or `[` opens it over the page, and
-  **Pin** keeps it open as a column (kept in `localStorage`, key `codeanima-tree`).
+  a lesson that is done, "x/y complete" for each level, minutes for each lesson, a progress bar
+  and a search box (`/`). It is an open column on the course page. On the lesson and playground
+  pages it is open by default on a screen 1600 px or wider; on a smaller screen it is a 44 px
+  rail (the stage keeps its width): ☰ or `[` opens it over the page, `/` opens it with the
+  cursor in the search box, and **Pin** keeps it open as a column (kept in `localStorage`, key
+  `codeanima-tree`).
 - Old links (`#/learn/<id>`, `#/play`, `#code=…`) still work: they move to the `#/python/…` routes.
 
 Python runs in the browser (Pyodide), so there is no server that executes code.
@@ -119,7 +128,10 @@ codeanima/
 3. Run `make lessons`. It runs the code and the solution in Pyodide and checks:
    - the code meets `expect`, and the solution meets the tweak `goal`;
    - the starter code does NOT already meet the goal;
-   - every `notes` line runs, and every `answer` index is a real option.
+   - every `notes` line runs, and every `answer` index is a real option;
+   - every scene starts at a step (`after` = the line that has just run, `nth` = which run of
+     that line, `0` = the first step, `"end"` = the last step), the scenes go forward, and
+     there are 3 to 8 of them. The output shows the step where each scene starts.
 4. Run `make e2e` to check the lesson flow in a browser.
 
 The order of the lessons is the order in `apps/web/src/lessons/index.ts`. Learner progress

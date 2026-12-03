@@ -22,6 +22,32 @@ export interface Outcome {
   error?: string | null;
 }
 
+/** The kind of a scene. It shows as a tag on the scene card. */
+export type SceneTag = "setup" | "concept" | "flow" | "surprise" | "result";
+
+/**
+ * Beat 3 is told as a short story: 3 to 8 written scenes over the run of the lesson code.
+ * A scene starts at a step of the trace and lasts until the next scene starts.
+ * The scenes belong to the lesson code only. After a tweak, the page uses the step text.
+ */
+export interface Scene {
+  /**
+   * The scene starts right after this line has run (the same rule as `notes`).
+   * 0 is the first step. "end" is the last step.
+   */
+  after: number | "end";
+  /** When the line runs more than one time: start after run number `nth` (default 1). */
+  nth?: number;
+  tag: SceneTag;
+  /** One or two words for the scene bar, for example "Base case". */
+  label: string;
+  title: string;
+  /** One or two short paragraphs. Supports `code` and **bold**. */
+  body: string;
+  /** A "Key idea" box under the text. */
+  key?: string;
+}
+
 export interface Lesson {
   id: string;
   level: number;
@@ -38,6 +64,12 @@ export interface Lesson {
   expect: Outcome;
   /** Beat 2. */
   predict: Choice;
+  /** About how long the lesson takes, in minutes. */
+  minutes?: number;
+  /** "In this lesson you will…": 2 or 3 short goals, shown in the first scene. */
+  goals?: string[];
+  /** Beat 3: the story of the run. Lessons without scenes use the step text only. */
+  scenes?: Scene[];
   /** Beat 3: an extra note when a line has just run (key = line number). */
   notes?: Record<number, string>;
   /** Beat 4. */

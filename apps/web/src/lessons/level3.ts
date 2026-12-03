@@ -134,6 +134,77 @@ print(fact(4))
       answer: 1,
       explain: "fact(4) calls fact(3), which calls fact(2), which calls fact(1). That is 4 frames. fact(1) is the base case and returns without a new call.",
     },
+    minutes: 8,
+    goals: ["See a function call itself", "Watch frames stack up and close", "Find the base case that stops it"],
+    scenes: [
+      {
+        after: 0,
+        tag: "setup",
+        label: "The setup",
+        title: "A function that calls itself",
+        body: `\`fact(n)\` gives n × (n − 1) × … × 1. It uses a smaller copy of the same problem: \`fact(4)\` is \`4 * fact(3)\`.
+
+Watch the frames. Each call gets its own frame and its own \`n\`.`,
+        key: "A recursive function needs a base case: a value where it stops calling itself.",
+      },
+      {
+        after: 1,
+        tag: "concept",
+        label: "def",
+        title: "`def` only makes the function",
+        body: `The body on lines 2 to 4 does not run yet. \`def\` makes a function object and binds the name \`fact\` to it.
+
+The body runs only when something calls \`fact\`.`,
+      },
+      {
+        after: 6,
+        tag: "flow",
+        label: "First call",
+        title: "`fact(4)` opens a frame",
+        body: `Line 6 calls \`fact(4)\`. Python puts a new frame on the stack with \`n = 4\`.
+
+\`4 <= 1\` is False, so line 4 needs the value of \`fact(3)\` before it can multiply.`,
+      },
+      {
+        after: 4,
+        tag: "flow",
+        label: "Going down",
+        title: "Each call waits for the next",
+        body: `\`fact(4)\` pauses on line 4 and calls \`fact(3)\`. That call calls \`fact(2)\`, and \`fact(2)\` calls \`fact(1)\`.
+
+Each frame waits on the stack with its own \`n\`. Count the frames as they appear.`,
+        key: "The frames stack up. Only the top frame runs. The frames below it wait.",
+      },
+      {
+        after: 2,
+        nth: 4,
+        tag: "surprise",
+        label: "Base case",
+        title: "The base case stops the calls",
+        body: `In \`fact(1)\`, the test \`1 <= 1\` is True. This frame does not call \`fact\` again.
+
+This is the deepest point: four \`fact\` frames are open at the same time.`,
+      },
+      {
+        after: 3,
+        tag: "flow",
+        label: "Coming back",
+        title: "The answers come back up",
+        body: `\`fact(1)\` returns 1, and its frame leaves the stack. Now \`fact(2)\` can do its multiply: 2 × 1 = 2.
+
+Each frame gives its answer to the frame below it: 2, then 6, then 24.`,
+      },
+      {
+        after: "end",
+        tag: "result",
+        label: "Result",
+        title: "24, one frame at a time",
+        body: `The last frame, \`fact(4)\`, returns 4 × 6 = 24, and line 6 prints it.
+
+The stack grew to four frames and then went back to one. Every recursive call works this way.`,
+        key: "Without a base case, the stack grows until Python stops it with a RecursionError.",
+      },
+    ],
     notes: {
       3: "The base case. No new call: this frame returns 1 and the stack starts to get smaller.",
     },

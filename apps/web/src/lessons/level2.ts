@@ -73,6 +73,58 @@ print(a)
       answer: 1,
       explain: "`a` and `b` point to one list. `b.append(3)` changes that list, so `a` shows the 3 too.",
     },
+    minutes: 6,
+    goals: ["See what `b = a` really does", "Watch one list change through two names", "Learn when you need a copy"],
+    scenes: [
+      {
+        after: 0,
+        tag: "setup",
+        label: "The setup",
+        title: "Two names, one question",
+        body: `This program makes one list and gives it two names. Then it changes the list through one name and prints the other name.
+
+Keep your prediction in mind. The picture will show you if it was correct.`,
+        key: "In Python, a name is a tag on an object. A name is not a box that holds its own copy.",
+      },
+      {
+        after: 1,
+        tag: "concept",
+        label: "A list",
+        title: "A name points to a list",
+        body: `Line 1 makes a list object with two slots, and the name \`a\` points to it.
+
+The name lives in the frame on the left. The list lives with the objects on the right. The arrow joins them.`,
+      },
+      {
+        after: 2,
+        tag: "surprise",
+        label: "b = a",
+        title: "`b = a` copies nothing",
+        body: `Line 2 does not make a new list. It adds a second arrow to the **same** list.
+
+Count the lists on the right: there is still only one.`,
+        key: "Assignment never copies an object. It only binds a name to an object.",
+      },
+      {
+        after: 3,
+        tag: "flow",
+        label: "Append",
+        title: "A change through `b`",
+        body: `\`b.append(3)\` adds a slot to the list that \`b\` points to. \`a\` points to that same list.
+
+The list changes in place. Neither arrow moves.`,
+      },
+      {
+        after: "end",
+        tag: "result",
+        label: "Result",
+        title: "`a` sees the 3",
+        body: `\`print(a)\` follows the arrow from \`a\` and finds \`[1, 2, 3]\`.
+
+For two separate lists, make a copy: \`b = a.copy()\`. You will try that in the next step.`,
+        key: "Two names that point to one mutable object see each other's changes.",
+      },
+    ],
     notes: {
       2: "Two arrows, one list. Nothing was copied.",
       3: "The list changed in place. Both arrows still point to it.",
@@ -123,6 +175,57 @@ print(grid)
       answer: 1,
       explain: "`dup` is a new outer list, but `dup[0]` and `grid[0]` are the same inner list. Changing it shows through both.",
     },
+    minutes: 7,
+    goals: ["See how a list of lists is built", "Find out what `copy()` copies", "Learn when you need `deepcopy`"],
+    scenes: [
+      {
+        after: 0,
+        tag: "setup",
+        label: "The setup",
+        title: "A copy that is not safe",
+        body: `This program makes a grid: a list of two rows. It copies the grid with \`copy()\`, changes the copy and prints the original.
+
+If the copy were complete, \`grid\` would not change.`,
+        key: "A list holds arrows to objects. It does not hold the objects themselves.",
+      },
+      {
+        after: 1,
+        tag: "concept",
+        label: "Nested lists",
+        title: "A list of lists",
+        body: `Line 1 makes three lists: one outer list and two inner rows. Each slot of the outer list points to a row.
+
+Follow the two arrows that leave the outer list.`,
+      },
+      {
+        after: 2,
+        tag: "surprise",
+        label: "copy()",
+        title: "`copy()` copies one level",
+        body: `\`grid.copy()\` makes a **new outer list**. Its slots are copies of the old slots, so they point to the **same** two rows.
+
+There are now two outer lists, but still only two rows.`,
+        key: "A shallow copy copies the arrows. It does not copy the objects at the end of the arrows.",
+      },
+      {
+        after: 3,
+        tag: "flow",
+        label: "Change",
+        title: "`dup[0][0] = 9`",
+        body: `Python follows \`dup[0]\` to the first row. That row is shared, so the 9 goes into the row that \`grid[0]\` also points to.
+
+The outer lists did not change. Only the shared row changed.`,
+      },
+      {
+        after: "end",
+        tag: "result",
+        label: "Result",
+        title: "`grid` changed too",
+        body: `\`print(grid)\` shows \`[[9, 0], [0, 0]]\`. The copy did not protect the rows.
+
+\`copy.deepcopy(grid)\` copies every level, so the copy gets its own rows. You will try it in the next step.`,
+      },
+    ],
     notes: {
       2: "Two outer lists now. Look at their slots: the arrows go to the SAME two inner lists.",
     },

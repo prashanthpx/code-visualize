@@ -4,6 +4,7 @@
 // Run: make lessons
 import { LESSONS } from "../src/lessons/index.ts";
 import { missOutcome } from "../src/lessons/outcome.ts";
+import { sceneStarts } from "../src/lessons/scenes.ts";
 import { makeTracer } from "./pyodide-trace.mjs";
 
 const trace = await makeTracer();
@@ -36,12 +37,29 @@ for (const lesson of LESSONS) {
       fail(lesson, `note for line ${line} never shows (the line never runs)`);
   }
 
+  let sceneInfo = "";
+  if (lesson.scenes) {
+    const sc = lesson.scenes;
+    if (sc.length < 3 || sc.length > 8) fail(lesson, `has ${sc.length} scenes (use 3 to 8)`);
+    if (sc[0] && sc[0].after !== 0) fail(lesson, "the first scene must start at the first step (after: 0)");
+    const starts = sceneStarts(sc, t);
+    starts.forEach((at, i) => {
+      const name = `scene ${i + 1} "${sc[i].label}"`;
+      if (at === null) fail(lesson, `${name} never starts (line ${sc[i].after} run ${sc[i].nth ?? 1} is not after the scene before)`);
+      if (sc[i].label.length > 14) fail(lesson, `${name}: the label is longer than 14 characters`);
+      if (!sc[i].title || !sc[i].body) fail(lesson, `${name}: title and body are required`);
+    });
+    const known = starts.filter((x) => x !== null);
+    if (new Set(known).size !== known.length) fail(lesson, "two scenes start at the same step");
+    sceneInfo = `, scenes at steps ${starts.map((x) => (x === null ? "?" : x + 1)).join(" ")}`;
+  }
+
   const s = trace(lesson.tweak.solution, lesson.stdin);
   const sMiss = missOutcome(lesson.tweak.goal, s);
   if (sMiss) fail(lesson, `tweak solution: ${sMiss} stdout=${JSON.stringify(s.stdout)} error=${s.error?.type ?? null}`);
   if (!missOutcome(lesson.tweak.goal, t)) fail(lesson, "the starter code already meets the tweak goal");
 
-  console.log(`${problems.some((p) => p.startsWith(lesson.id + ":")) ? "FAIL" : "PASS"} L${lesson.level} ${lesson.id} (${t.steps.length} steps)`);
+  console.log(`${problems.some((p) => p.startsWith(lesson.id + ":")) ? "FAIL" : "PASS"} L${lesson.level} ${lesson.id} (${t.steps.length} steps${sceneInfo})`);
 }
 
 if (problems.length) {
