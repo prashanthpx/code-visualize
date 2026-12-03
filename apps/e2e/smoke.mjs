@@ -74,15 +74,19 @@ const cTotal = Number((await page.textContent(".step-count")).match(/\/ (\d+)/)[
 check((await count(".stage-wrap.iso")) === 1, "the Concept view opens in 3D");
 let saw3dMsg = false;
 let sawFound = false;
+let sawBuilt = false;
 for (let i = 1; i < cTotal; i++) {
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(30);
   saw3dMsg = saw3dMsg || (await count(".i-msg")) > 0;
   sawFound = sawFound || (await count(".i-drawer.found")) > 0;
+  sawBuilt = sawBuilt || (await count(".i-edge.built.on")) > 0;
 }
-check((await count(".i-class")) === 2 && (await count('.i-class[data-level="1"]')) === 1, "3D: two class blocks, Dog stands on Animal");
-check((await count(".i-obj")) === 1 && (await count(".i-edge.built")) === 1, "3D: the object block stands on the floor, built from Dog");
-check((await count(".i-class .i-drawer")) === 4, `3D: one drawer for each own method (Animal 3, Dog 1): ${await count(".i-class .i-drawer")}`);
+check((await count(".i-class")) === 2 && (await count('.i-class[data-level="1"]')) === 1, "3D: two class blocks, Dog under Animal in the tree");
+check((await count(".i-obj")) === 1 && sawBuilt, "3D: the object block stands on the floor, built from Dog");
+check((await page.getAttribute(".i-class .i-outline", "d")).includes("Q"), "3D: the blocks have rounded corners");
+check((await count(".i-edge.isa")) === 1 && (await count(".i-replay")) === 1, "3D: an is-a link, and a Replay button");
+check((await count(".i-ccard .i-drawer")) === 4, `3D: a card row for each own method (Animal 3, Dog 1): ${await count(".i-ccard .i-drawer")}`);
 check(saw3dMsg && sawFound, "3D: the message token goes down the stack and finds the drawer");
 await page.screenshot({ path: `${OUT}/concept-3d.png` });
 
@@ -155,8 +159,8 @@ check((await count(".idea")) === 7 && (await count(".idea.seen")) === 7, `all th
 // The tour in 3D: the stamp on the abstract block, and _r on the hidden side of Circle.
 await page.click(".dim-switch button:has-text('3D')");
 await page.waitForSelector(".i-scene", { timeout: 5_000 });
-check((await count(".i-private .i-drawer")) === 1, "3D: the _r attribute is on the inside face of the Circle object");
-check((await count('.i-class[data-level="2"]')) === 1, "3D: Square stands on Rect, which stands on Shape");
+check((await count(".i-private .i-drawer")) === 1, "3D: the _r attribute is in the inside part of the Circle card");
+check((await count('.i-class[data-level="2"]')) === 1, "3D: Square is two levels under Shape");
 await page.keyboard.press("Home");
 await page.click('.story-beat button:has-text("refused")');
 await page.waitForTimeout(300);
